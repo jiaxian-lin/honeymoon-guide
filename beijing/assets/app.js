@@ -26,13 +26,13 @@ const sections=[
  {id:'flights',nav:'航班与机场接送',title:'厦门往返 · 两座机场',k:'ARRIVAL & DEPARTURE',heading:'首都机场进，\n大兴机场出。',intro:'去程跨夜，回程换机场。以下按航班截图安排，出发前以实际出票信息为准。',tags:['厦门 XMN','首都 PEK','大兴 PKX'],map:true,group:'出行准备',stops:flights,color:'#a2753b',links:['首都机场线','北京地铁'],tip:'首晚要订 12 月 30 日。24 小时前台不保证订单整夜保留，订完务必告知凌晨到店时间。'},
  {id:'prepare',nav:'预约与行李清单',title:'预约日历与行李清单',k:'BEFORE YOU GO',heading:'先约故宫，再定游园顺序。',intro:'按顺序勾选。进度保存在这个浏览器里，换设备不会同步。',group:'出行准备'},
  {id:'stay',nav:'住宿与房价',title:'住在地铁旁 · 三家三床房',k:'WHERE TO STAY',heading:'住四晚，每人一张床。',intro:'12 月 30 日入住，1 月 3 日退房。按 3 成人、1 间、4 晚查价。三家均标有窗、独卫及 24 小时前台，距离为平台标注。',group:'旅行手记'},
- {id:'traffic',nav:'地铁与长城包车',title:'地铁换乘与长城用车',k:'GETTING AROUND',heading:'从崇文门出发。',intro:'按速8精选酒店规划。站点名称可以点开查位置，节日封站和临时改线以当日公告为准。',group:'旅行手记'},
+ {id:'traffic',nav:'逐段交通与导航',title:'五天交通与换乘',k:'GETTING AROUND',heading:'从崇文门出发。',intro:'按崇文门速8精选酒店规划。用时为估算，含通常步行和换乘，不含景点排队。点高德按当时路况重新规划，节日管制和出入口以现场为准。',group:'旅行手记'},
  {id:'food',nav:'北京吃什么',title:'三天的北京味道',k:'AT THE TABLE',heading:'铜锅涮肉，烤鸭和胡同小吃。',intro:'午餐快一点，日落前的时间留给景点。正餐安排在当晚散步的地方，三个人一起点菜。',group:'旅行手记'},
  {id:'cost',nav:'开销总览',title:'开销总览 · 三人分摊',k:'TRAVEL BUDGET',heading:'这一趟，每个人花多少？',intro:'房费与包车三人平摊，其余按人计算。输入实际价格即可重算，修改仅保存在本机。',group:'旅行手记'}
 ];
-let current,filter=0,base=load('base','offline')==='online'?'online':'offline',map,layer,marks={},tileTimer,offlineReason='',selection='',generation=0;
+let current,filter=0,base=load('transportBase','online'),map,layer,marks={},tileTimer,offlineReason='',selection='',generation=0;
 const routeColor=i=>days[i-1]?.color||'#a2753b';
-function overview(){return '<div class="overview-days">'+days.map((d,i)=>`<a class="day" href="#${d.id}" style="--day:${d.color}"><span>${d.date}　${d.week} <em>0${i+1} ↗</em></span><strong>${d.title}</strong><small>${d.stops.slice(d.ticket?0:1).map(s=>POI[s[0]][0]).join(' → ')}</small></a>`).join('')+'</div>'+h('先记住这三件事')+p('12 月 24 日 20:00 约故宫。首晚从 30 日起订。回厦门要去大兴机场。')+tab('prepare','预约清单')+tab('cost','预算估算')+refs(['路线灵感'])}
+function overview(){return tab('traffic','五天逐段交通与导航')+'<div class="overview-days">'+days.map((d,i)=>`<a class="day" href="#${d.id}" style="--day:${d.color}"><span>${d.date}　${d.week} <em>0${i+1} ↗</em></span><strong>${d.title}</strong><small>${d.stops.slice(d.ticket?0:1).map(s=>POI[s[0]][0]).join(' → ')}</small></a>`).join('')+'</div>'+h('先记住这三件事')+p('12 月 24 日 20:00 约故宫。首晚从 30 日起订。回厦门要去大兴机场。')+tab('prepare','预约清单')+tab('cost','预算估算')+refs(['路线灵感'])}
 function ticket(c){
  if(!c.ticket)return '';
  const [from,org,depart,to,dst,arrive,when]=c.ticket;
@@ -42,10 +42,14 @@ function ticket(c){
   <div><span>${dst}</span><b>${arrive}</b><small>${to}</small></div>
   <footer>按航班截图规划，实际以出票和航司通知为准。</footer></div>`;
 }
-function timeline(c){return ticket(c)+(c.id==='flights'?tab('departure','12.30 去程详情')+tab('return','01.03 返程详情'):'')+c.stops.map(([id,time,name,desc,mode],i)=>`<section class="point"><button class="stop" data-place="${id}" aria-pressed="false"><span class="stop-number">${i+1}</span><span><b>${time}</b><strong>${name}</strong><small>${desc}</small></span></button><div class="mini">${mode||'出发'}　 ·　${find(id)}</div></section>`).join('')+note(c.tip)+refs(c.links)+(c.ticket?tab('stay','酒店与电话')+tab('flights','机场接送'):tab('traffic','分段交通')+tab('food','附近吃什么'))}
+function connections(c,i,inline=true){
+ const item=travelCard(c,i,inline);
+ return c.id==='day2'&&i===4?'<details class="bypass"><summary>跳过鸟巢，直接回酒店</summary>'+travelCard(c,'skip',inline)+'</details>'+item:item
+}
+function timeline(c){return ticket(c)+(c.id==='flights'?tab('departure','12.30 去程详情')+tab('return','01.03 返程详情'):'')+c.stops.map(([id,time,name,desc,mode],i)=> (i?connections(c,i-1):'')+`<section class="point"><button class="stop" data-place="${id}" aria-pressed="false"><span class="stop-number">${i+1}</span><span><b>${time}</b><strong>${name}</strong><small>${desc}</small></span></button><div class="mini">${find(id)}${visits[id]?'　'+navLink(visits[id]):''}</div></section>`).join('')+(itinerary[c.id].length===c.stops.length?connections(c,c.stops.length-1):'')+note(c.tip)+refs(c.links)+(c.ticket?tab('stay','酒店与电话')+tab('flights','机场接送'):tab('traffic','分段交通')+tab('food','附近吃什么'))}
 function prepare(){return '<div class="meter" id="progress"></div>'+checklist.map(([name,desc],i)=>(i===6?h('收拾行李'):'')+`<label class="task"><input type="checkbox" data-task="${i}" ${load('task'+i,false)?'checked':''}><span><strong>${name}</strong><small>${desc}</small></span></label>`).join('')+note('如果 31 日故宫票没约到，12 月 25 日 20:00 改约 1 月 1 日，同步调整广场日期，把两园换到 31 日。节假日以官方新公告为准。')+refs(['广场预约','故宫订票','圆明园','颐和园','雍和宫','天坛','长城缆车'])}
 function stay(){return note('2026 年 12 月 15 日 Trip.com 含税报价快照，尚未预订。优惠、取消条款与余房可能变化。')+hotels.map(([id,name,cost,no,type,addr,dist,tel,cut,why],i)=>card(name,`<b>¥${cost} / 四晚</b>　人均 ¥${Math.round(cost/3)}<br>${type}　·　${dist}<br>${addr}　<a href="tel:${tel}">${tel}</a><br>${why}<br>查询时显示 ${cut} 前可免费取消。`,find(id)+'　'+link('同日期查房','https://www.trip.com/hotels/detail/?cityId=1&hotelId='+no+'&checkIn=2026-12-30&checkOut=2027-01-03&adult=3&children=0&crn=1&curr=CNY')+'　'+tab('cost-'+i,'按这家算预算'))).join('')+h('给酒店的晚到备注')+p('您好，我们三位成人订了 12 月 30 日起的四晚，航班 31 日凌晨才落地，预计凌晨两点左右到店。麻烦确认整晚留房，并备注晚到，谢谢。')}
-function traffic(){return card('12.31　崇文门到天安门','去程坐 2 号线一站到前门，按预约安检口走。景山到后海可走地安门一带。回程从什刹海乘 8 号线到前门，换 2 号线回崇文门。跨年若过末班车，离开临时管制区再叫车。',amap('崇文门站','崇文门地铁站')+'　'+amap('什刹海站','什刹海地铁站'))+card('01.01　两园与奥林匹克公园','省钱走法是 2 号线到宣武门，4 号线到圆明园。先拍清华西门，再从南门进出。若想少走路，三人打车到长春园东门，从南门出来后顺路拍两校。颐和园到鸟巢跨区，走累就跳过夜景。',amap('长春园东门','圆明园遗址公园长春园东门')+'　'+amap('北如意门','颐和园北如意门'))+card('01.02　两站景点与包车','地铁 5 号线先南下到天坛东门，游完再北上到雍和宫。为保证中午出发时间，提前请司机在允许停车的地点等候。',amap('雍和宫站','雍和宫地铁站')+'　'+find('wall'))+h('包车询价时可以直接发')+note('1 月 2 日三位成人，预计 11:10 从雍和宫附近出发，去慕田峪长城游客中心，约 15:30 返程，送至前门附近。请报全程含高速费、停车费和等候费的价格，说明超时收费、节假日加价、取消条件和上下车位置。')+p('包车预算合计 540–900 元，尚未取得报价。若改乘旅游专线，需重新排天坛和雍和宫，先确认末班返程。')+refs(['北京地铁','慕田峪游览'])+tab('flights','两座机场的走法')}
+function traffic(){return days.map((c,j)=>`<details class="ride-day" ${j===0?'open':''}><summary>${c.date}　${c.nav}</summary>${itinerary[c.id].map((_,i)=>connections(c,i,false)).join('')}${c.id==='day3'?note(visits.wall.hint):''}${tab(c.id,'查看当天地图')}</details>`).join('')+h('导航与地图')+p('路程按地图估算。高德会重新选路，车站出口以站内标识为准。街道图实线按公开道路或轨道绘制。虚线表示站内衔接、部分景区动线、安检区或航班，仅供参考。')+refs(['北京地铁','站间信息','崇文门出口','天坛东门出口','雍和宫出口','前门出站','大兴机场线','首都机场出租车','景区摆渡车'])+p(link('© OpenStreetMap 贡献者 · ODbL','https://www.openstreetmap.org/copyright')+'　'+link('FOSSGIS / OSRM','https://routing.openstreetmap.de/about.html'))+h('包车询价时可以直接发')+note('1 月 2 日三位成人，预计 11:10 从雍和宫附近出发，去慕田峪长城游客中心，约 15:30 返程，送至前门大街南侧珠市口站附近。请报全程含高速费、停车费和等候费的价格，说明超时收费、节假日加价、取消条件和上下车位置。')+p('包车预算合计 540–900 元，尚未取得报价。若改乘旅游专线，需重新排天坛和雍和宫，先确认末班返程。')+refs(['北京地铁','慕田峪游览'])+tab('flights','两座机场的走法')}
 function food(){return card('12.31　银锭桥边涮羊肉','出故宫前先垫点简餐。傍晚在银锭桥附近吃铜锅涮肉，先点手切羊肉、白菜、冻豆腐和烧饼，蘸麻酱。想换口味就去烟袋斜街吃炙子烤肉。',amap('鸦儿李记','鸦儿李记涮肉银锭桥店')+'　'+amap('烤肉季','烤肉季饭庄烟袋斜街店'))+card('01.01　西苑午饭，回城吃热菜','北大西门拍完照，在西苑附近找炸酱面或饺子。若去鸟巢，晚餐可在奥体附近吃羊蝎子。若直接回酒店，崇文门附近吃家常菜更省路。',amap('西苑炸酱面')+'　'+amap('懂羊帝','懂羊帝羊蝎子小关店')+'　'+amap('崇文门京菜'))+card('01.02　前门吃烤鸭','上午随身带水和简餐。返城后先查四季民福等位，三人可以先点一只烤鸭、一道素菜，按食量加菜。排队太久就去鲜鱼口，尝试炒肝、包子、豌豆黄。',amap('四季民福','四季民福烤鸭店前门店')+'　'+amap('天兴居','天兴居鲜鱼口店'))+note('每天每人预留 120–180 元。跨年酒水和纪念品另算。以上是顺路备选，节日营业时间、等位规则和价格以门店为准。')+refs(['北京餐馆'])}
 const fields=[['room','四晚房费 · 三人合计',1392],['car','长城包车 · 三人合计',720],['meal','三天餐饮 · 每人',450],['ride','机场与市内交通 · 每人',185],['flight','往返机票 · 每人',0],['other','其他费用 · 每人',0]];
 const budget={...Object.fromEntries(fields.map(([k,,v])=>[k,v])),...load('cost',{})};
@@ -58,30 +62,31 @@ function sum(){
  $('bill').innerHTML='<span>预计每人　'+(flight?'含机票':'未含机票')+'</span><strong>¥ '+Math.round(total/3).toLocaleString()+'</strong><span>三人合计 ¥ '+Math.round(total).toLocaleString()+'　·　含门票 ¥ 1,065</span>';save('cost',budget)
 }
 const art='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(atlas());
-const coord=id=>base==='online'?POI[id].slice(3,5):[-POI[id][2],POI[id][1]];
+const coord=id=>base!=='offline'?POI[id].slice(3,5):[-POI[id][2],POI[id][1]];
 function routes(){return current.id==='overview'?(filter?[days[filter-1]]:days):[current]}
 function setStatus(msg){
- $('map-badge').querySelector('span').textContent=!current.map?'旅行手记':base==='online'?'在线地图':'手绘路线';
- $('map-note').textContent=msg|| (base==='online'?'标点为参考位置 · 导航请以实际入口为准':'手绘示意 · 不按比例 · 点标记查看安排');
+ $('map-badge').querySelector('span').textContent=!current.map?'旅行手记':base==='online'?'在线地图':base==='lines'?'交通线路':'手绘路线';
+ $('map-note').textContent=msg|| (base!=='offline'?'路线供参考 · 实时走法请点行程里的高德导航':'手绘示意 · 不按比例 · 点标记查看安排');
  $('retry-map').hidden=!offlineReason;
  $('basemap-select').value=base;
 }
 function fallback(n){
  if(generation!==n||!current.map||base!=='online')return;
- base='offline';offlineReason='在线底图暂不可用，已显示手绘路线';makeMap()
+ base='lines';offlineReason='底图暂不可用，已保留道路和轨道线';makeMap()
 }
 function makeMap(){
  clearTimeout(tileTimer);const n=++generation;
  if(map){map.remove();map=null}
  if(!current.map)return;
- const real=base==='online';
+ const real=base!=='offline';
  map=L.map('map',{crs:real?L.CRS.EPSG3857:L.CRS.Simple,attributionControl:true,zoomControl:false,zoomSnap:0.05,zoomDelta:.5,minZoom:real?2:-2.6,maxZoom:real?18:2.5,maxBounds:real?undefined:[[-1100,-380],[380,1120]],maxBoundsViscosity:1});
  map.setView(real?[39.95,116.4]:[-330,350],real?10:0,{animate:false});map.attributionControl.setPrefix(false);L.control.zoom({position:'bottomright',zoomInTitle:'放大',zoomOutTitle:'缩小'}).addTo(map);
  if(!real){L.imageOverlay(art,[[-1120,-400],[400,1150]],{interactive:false}).addTo(map)}
  layer=L.layerGroup().addTo(map);
  map.on('moveend zoomend',labels);
  draw();setStatus(offlineReason);
- if(real){
+ if(real)map.attributionControl.addAttribution('© <a href="https://osm.org/copyright">OpenStreetMap</a> · <a href="https://routing.openstreetmap.de/about.html">OSRM</a>');
+ if(base==='online'){
    if(!navigator.onLine||!L.maplibreGL)return fallback(n);
    setStatus('正在加载街道图…');tileTimer=setTimeout(()=>fallback(n),14000);
    try{
@@ -90,7 +95,7 @@ function makeMap(){
     gl.on('error',()=>{if(++err>5)fallback(n)});
     gl.on('idle',()=>{if(n===generation){clearTimeout(tileTimer);setStatus();err=0}});
     gl.on('webglcontextlost',()=>fallback(n));
-    map.attributionControl.addAttribution('<a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · © <a href="https://osm.org/copyright">OpenStreetMap</a>');
+    map.attributionControl.addAttribution('<a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a>');
    }catch{fallback(n)}
  }
 }
@@ -98,7 +103,8 @@ function fit(cityOnly=false){
  if(!map||!current.map||!$('map').clientWidth)return;
  map.invalidateSize({animate:false});
  const all=current.id==='overview'&&!filter;
- let ends=Object.keys(marks).filter(id=>!cityOnly||id!=='xmn').map(coord);
+ let ends=activeLeg!==null?[]:Object.keys(marks).filter(id=>!cityOnly||id!=='xmn').map(coord);
+ if(base!=='offline')for(const {s,xy} of displayed)if(!cityOnly||s.type!=='plane')ends.push(...xy);
  if(base==='offline'&&all)ends=[[-5,0],[-690,680]];
  const w=$('map').clientWidth,high=$('map').clientHeight;
  const above=Math.min(current.id==='overview'?106:86,high*.28);
@@ -125,6 +131,79 @@ function labels(){
    }
  }
 }
+let activeLeg=null,displayed=[];
+function clearFocus(){
+ activeLeg=null;
+ detail.querySelectorAll('[data-leg]').forEach(b=>b.setAttribute('aria-pressed','false'));
+}
+function focusRoute(key){
+ view('map');
+ if(base==='offline'){base='lines';makeMap()}
+ activeLeg=key;
+ detail.querySelectorAll('[data-leg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.leg===key));
+ draw()
+}
+function plotTransport(combined){
+ const used=new Set(),stations=new Map(),segments=[];
+ displayed=[];
+ const focused=activeLeg!==null, sketch=base==='offline';
+ const add=(s,xy)=>{
+  if(combined&&s.type==='plane')return;
+  used.add(s.type);displayed.push({s,xy});
+  if(!sketch&&s.type==='rail'&&!combined){
+   for(const [name,pos] of [[s.from,xy[0]],[s.to,xy.at(-1)]]){
+    if(!stations.has(name))stations.set(name,{pos,lines:new Set()});
+    stations.get(name).lines.add(s.title)
+   }
+  }
+  segments.push({s,xy})
+ };
+ for(const d of routes()){
+  let groups=itinerary[d.id];
+  if(focused)groups=[activeLeg==='skip'?skipNest:groups[+activeLeg]];
+  groups.forEach((group,i)=>{
+   if(sketch){
+    const a=coord(d.stops[i][0]),b=coord(d.stops[i+1]?.[0]||'hotel');
+    const major=group.steps.find(s=>s.type!=='walk')||group.steps[0];
+    add({...major,hint:group.steps.map(s=>s.title+' '+s.from+' → '+s.to).join(' · ')},[a,b])
+   }else group.steps.forEach((s,j)=>{
+    const xy=trace(s);
+    if(j){
+     const prev=trace(group.steps[j-1]).at(-1);
+     if(map.distance(prev,xy[0])>20)L.polyline([prev,xy[0]],{color:'#49695d',weight:3,dashArray:'2 5',interactive:false}).addTo(layer)
+    }
+    add(s,xy)
+   })
+  });
+  if(!sketch&&!focused&&(d.id==='return'||d.id==='flights'))L.polyline([paths.m10.at(-1),paths.air[0]],{color:'#49695d',weight:3,dashArray:'2 5',interactive:false}).addTo(layer);
+  if(!sketch&&!focused)for(const [k] of d.stops)if(visits[k])add(visits[k],trace(visits[k]))
+ }
+ for(const under of [true,false])for(const {s,xy} of segments){
+  const dashed=sketch||s.key.startsWith('~');
+  const line=L.polyline(xy,{interactive:!under,color:under?'#fffff6':modes[s.type][1],weight:under?8:focused?5:4,opacity:under?.85:.94,dashArray:dashed?'6 6':null}).addTo(layer);
+  if(!under){
+   const name=s.title+' · '+s.from+' → '+s.to;
+   line.bindPopup('<div class="location-popup"><strong>'+name+'</strong><p>'+s.hint+'</p>'+distLabel(s)+' '+navLink(s)+'</div>',{maxWidth:230});
+   if(!mobile())line.bindTooltip(name,{sticky:true})
+  }
+ }
+ for(const [name,{pos,lines}] of stations){
+  if(focused&&(name===segments[0].s.from||name===segments.at(-1).s.to))continue;
+  const swap=lines.size>1||name==='草桥',title=name+' · '+[...lines].join(' / ');
+  L.circleMarker(pos,{radius:swap?6:4,weight:2,color:'#683f89',fillColor:'#fff',fillOpacity:1}).addTo(layer)
+    .bindTooltip(swap||focused?name:title,{permanent:swap||focused,direction:'top',className:'rail-label',offset:[0,-6]}).bindPopup(title)
+ }
+ $('legend').innerHTML=[...used].map(k=>'<i style="color:'+modes[k][1]+'"></i>'+modes[k][0]).join(' ');
+ $('route-status').textContent=sketch?'手绘示意 · 不按比例':focused?segments.map(({s})=>s.title).join(' → '):'点线路看走法 · 虚线为示意';
+ if(focused){
+  for(const [key,name,pos,color] of [['起',segments[0].s.from,segments[0].xy[0],'#254c56'],['终',segments.at(-1).s.to,segments.at(-1).xy.at(-1),'#ab4935']]){
+   marks[key]=L.marker(pos,{title:name,alt:name,icon:L.divIcon({className:'pin',iconSize:[24,24],html:`<b style="background:${color}">${key}</b><span>${name}</span>`})}).addTo(layer).bindPopup(name)
+  }
+  $('fit-route').textContent='返回当天';
+  $('map-scope').textContent=segments[0].s.from+' → '+segments.at(-1).s.to
+ }
+}
+
 function draw(){
  marks={};layer.clearLayers();selection='';
  const all=current.id==='overview',combined=all&&!filter;
@@ -134,14 +213,10 @@ function draw(){
  $('whole-route').hidden=all;
  $('day-filter').innerHTML=all?Array.from({length:days.length+1},(_,i)=>i).map(i=>`<button data-filter="${i}" aria-pressed="${filter===i}" style="--d:${i?routeColor(i):'#294f51'}">${i?days[i-1].date:'全部'}</button>`).join(''):'';
  $('city-route').hidden=!(routes().length===1&&routes()[0].ticket);
- $('legend').innerHTML=routes().map(d=>'<i style="color:'+d.color+'"></i>'+(d.date||'机场接送')).join(' ');
- $('route-status').textContent=combined?'北京段 · 点日期看完整路线':'虚线仅示行程顺序';
+ plotTransport(combined);
  if(all&&filter)$('route-status').innerHTML=tab(days[filter-1].id,days[filter-1].date+' 行程详情');
- for(const d of routes()){
-  const coords=d.stops.filter(([id],i)=>!combined||(d.ticket?id!=='xmn':i>0)).map(s=>coord(s[0]));
-  for(const [color,weight] of [['#fffef2',6],[d.color,3]])L.polyline(coords,{interactive:false,color,weight,opacity:.9,dashArray:weight===3?'6 6':null}).addTo(layer);
- }
  for(const d of routes())d.stops.forEach(([id,time,name,desc],i)=>{
+   if(activeLeg!==null)return;
    if(marks[id]||(combined&&id==='xmn'))return;
    const key=combined?(id==='hotel'?'宿':String(days.indexOf(d)+1)):i+1;
    const color=id==='hotel'?'#254c56':d.color;
@@ -153,9 +228,10 @@ function draw(){
  fit();
 }
 function highlight(id,click){
+ if(!click&&activeLeg!==null){clearFocus();draw()}
  if(!marks[id])return;selection=id;
  document.querySelectorAll('.stop').forEach(x=>{const on=x.dataset.place===id;x.classList.toggle('active',on);x.setAttribute('aria-pressed',on);if(on&&click&&!mobile())x.scrollIntoView({block:'nearest'})});
- if(!click){view('map');map.invalidateSize();map.setView(coord(id),Math.max(map.getZoom(),base==='online'?15:.9),{animate:false});marks[id].openPopup()}
+ if(!click){view('map');map.invalidateSize();map.setView(coord(id),Math.max(map.getZoom(),base!=='offline'?15:.9),{animate:false});marks[id].openPopup()}
  labels()
 }
 function view(which){
@@ -170,6 +246,7 @@ function menu(open){
 }
 function go(id){if(location.hash==='#'+id)render();else location.hash=id}
 function render(){
+ clearFocus();
  let id=location.hash.slice(1);if(/^cost-[012]$/.test(id)){budget.room=hotels[+id.at(-1)][2];history.replaceState(null,'','#cost');id='cost'}
  current=sections.find(s=>s.id===id)||sections[0];filter=0;
  const c=current,i=sections.indexOf(c),all=c.id==='overview';
@@ -193,19 +270,20 @@ document.addEventListener('click',e=>{
  if(d.chapter)go(d.chapter);
  if(d.view)view(d.view);
  if(d.filter!==undefined){filter=+d.filter;draw()}
+ if(d.leg!==undefined)focusRoute(d.leg);
  if(d.place)highlight(d.place,false);
  if(b.id==='menu-toggle')menu(b.getAttribute('aria-expanded')!=='true');
  if(b.id==='scrim')menu(false);
  if(b.id==='previous'||b.id==='next')go(sections[sections.indexOf(current)+(b.id==='next'?1:-1)].id);
- if(b.id==='city-route'){map.closePopup();fit(true)}
- if(b.id==='fit-route'){map.closePopup();fit()}
+ if(b.id==='city-route'){map.closePopup();clearFocus();draw();fit(true)}
+ if(b.id==='fit-route'){map.closePopup();clearFocus();draw()}
  if(b.id==='whole-route')go('overview');
  if(b.id==='retry-map'){base='online';offlineReason='';makeMap()}
  if(b.id==='reset'){fields.forEach(([k,,v])=>budget[k]=v);render()}
 });
 document.addEventListener('change',e=>{
  const t=e.target;
- if(t.id==='basemap-select'){base=t.value;save('base',base);offlineReason='';makeMap()}
+ if(t.id==='basemap-select'){base=t.value;clearFocus();save('transportBase',base);offlineReason='';makeMap()}
  if(t.dataset.task!==undefined){save('task'+t.dataset.task,t.checked);progress()}
  if(t.id==='pick'){if(+t.value===-1){$('cash-room').focus();return}budget.room=hotels[+t.value][2];$('cash-room').value=budget.room;sum()}
 });

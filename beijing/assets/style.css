@@ -50,3 +50,24 @@ body{overflow:hidden}
 @container (max-width:335px){.map-toolbar button{padding:8px 4px;font-size:10px}#basemap-select{padding:8px 3px}.mode-legend{font-size:9px}}
 
 #route-status .shortcut{margin:0;font-size:12px;padding:4px 0}
+.journey{margin:1px 0 14px;background:#f2f5ed;border:1px solid #d9e3d7;border-radius:12px;padding:11px 13px;color:#243f42}
+.journey header,.hop small{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+.journey header{color:#426564;border-bottom:1px solid #dae4da;padding-bottom:8px}
+.journey header b{color:#244d4d}
+.journey header button{margin-left:auto;background:#fffefa;border:1px solid #c4d5cd;border-radius:16px;color:#215958;font-size:12px;padding:5px 11px}
+.journey header button[aria-pressed=true],.journey header button:hover{background:#245656;color:white}
+.hop{margin:11px 0 0;border-left:3px solid var(--route);padding-left:10px;font-size:13px;line-height:1.65;font-weight:600}
+.hop b{color:var(--route);margin-right:4px}
+.hop p{margin:4px 0;font-size:13px;color:#485d5f;line-height:1.65;font-weight:400}
+.hop small{font-weight:400;color:#586c6b}
+.hop small a{color:#155f61;text-decoration:underline;text-underline-offset:3px}
+.bypass summary,.ride-day summary{cursor:pointer;color:#23595b;font-size:14px;line-height:1.65;padding:10px 0;font-weight:600}
+.ride-day{border-top:1px solid var(--line);padding:7px 0}
+.ride-day .journey{margin:6px 0 12px}
+.bypass{margin:0 0 8px}
+.rail-label{padding:2px 5px;font-size:11px;color:#532d71;background:#fff;border:0;box-shadow:0 1px 4px #30283925}
+.rail-label:before{display:none}
+#map-scope{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#map .leaflet-control-attribution{font-size:9px}
+#map{background-color:#eaece5}
+@media(max-width:760px){.hop,.hop p{font-size:14px}.hop small a{padding:5px 0}.journey header button{padding:7px 12px}}
