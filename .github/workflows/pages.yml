@@ -26,6 +26,9 @@ jobs:
           # 临时本地导入入口不进入公开网站
           sed -i 's|<script src="local-photo-import.js"></script>||g' _site/index.html
           cp -R assets _site/assets
+          mkdir -p _site/beijing
+          cp beijing/index.html beijing/content.js _site/beijing/
+          cp -R beijing/assets _site/beijing/assets
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v4
         with:

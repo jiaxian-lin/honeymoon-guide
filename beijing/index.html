@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f5ef"><title>北京跨年自由行攻略</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/vendor/leaflet.css"><link rel="stylesheet" href="../assets/vendor/maplibre-gl.css"><link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar"><button id="menu-toggle" class="icon-button" aria-label="收起目录" aria-expanded="true" aria-controls="sidebar">☰</button><a class="brand" href="#overview"><span class="brand-mark"><img src="assets/icon.svg" alt="" width="35"></span><span>北京跨年自由行攻略<small>BEIJING · WINTER 2026 / 27</small></span></a><div class="header-meta">XIAMEN <span>↗</span> BEIJING</div><span class="offline" id="map-badge"><i></i><span>本地手记</span></span></header>
+<button class="scrim" id="scrim" aria-label="关闭目录" hidden></button>
+<div class="workspace">
+<aside id="sidebar" class="sidebar"><div class="trip-heading"><span class="eyebrow">THREE DAYS IN BEIJING</span><h2>北京，岁末年初。</h2><p>12.30 — 01.03 <span> / </span> 三人四晚</p></div><nav id="chapter-nav" aria-label="攻略章节"></nav><div class="sidebar-footer"><span>✧</span> 从鼓楼的暮色走到长城。<small>厦门 · 北京 · 厦门</small></div></aside>
+<main id="main" class="main"><div class="chapter-bar"><div><span id="chapter-kicker" class="eyebrow"></span><h1 id="chapter-title"></h1></div><span id="chapter-count"></span></div><div class="mobile-tabs" id="mobile-tabs"><button data-view="map" aria-pressed="true">地图路线</button><button data-view="detail" aria-pressed="false">行程详情</button></div><div class="chapter-layout" id="chapter-layout"><section class="map-panel" id="map-panel" aria-label="行程地图"><div id="map"></div><div id="day-filter" aria-label="按天查看"></div><div class="map-toolbar"><span id="map-scope">旅程地图</span><button id="fit-route">⌖ 当天范围</button><button id="whole-route">全程</button><select id="basemap-select" aria-label="地图底图"><option value="online">在线街道</option><option value="offline">手绘路线</option></select></div><div class="map-caption"><span class="mode-legend" id="legend"><i class="drive"></i>驾驶 <i class="walk"></i>步行 <i class="flight"></i>飞机 <i class="transit"></i>公交／地铁</span><span id="route-status">行程示意</span></div><div class="map-note" id="map-note" role="status">正在准备地图…</div><button id="retry-map" class="retry-map" hidden>重试在线地图</button></section><section id="detail" class="detail" aria-label="章节内容" tabindex="-1"></section></div><footer class="chapter-footer"><button id="previous">← 上一章</button><span id="footer-label"></span><button id="next">下一章 →</button></footer></main>
+</div>
+<script src="../assets/vendor/leaflet.js"></script>
+<script src="../assets/vendor/maplibre-gl.js"></script>
+<script src="../assets/vendor/leaflet-maplibre-gl.js"></script>
+<script src="content.js"></script>
+<script src="assets/atlas.js"></script>
+<script src="assets/app.js"></script>
+</body></html>
