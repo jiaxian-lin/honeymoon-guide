@@ -32,3 +32,21 @@ body{overflow:hidden}
 @media(max-width:760px){.topbar{height:61px;gap:10px;padding:0 13px}.brand-mark{width:25px;height:30px}.brand{gap:9px;letter-spacing:.8px;font-size:15px}.brand small{letter-spacing:1.6px}.workspace{height:calc(100dvh - 61px)}.sidebar{top:61px;padding:20px 13px}.scrim{top:61px}.chapter-bar{height:72px;padding:10px 17px}.chapter-bar h1{font-size:18px;margin-top:5px}.chapter-bar>span{letter-spacing:0}.eyebrow{font-size:9px}.mobile-tabs{padding:7px 14px}.chapter-layout .detail,.chapter-layout.article-mode .detail{padding:20px}.detail h2,.article-mode .detail h2{font-size:25px}.chapter-footer{height:48px;padding-bottom:env(safe-area-inset-bottom,0);box-sizing:content-box}.map-toolbar{inset:10px 12px auto}#day-filter{top:55px;left:12px}.map-caption{left:12px;bottom:39px}.map-note{left:12px;bottom:15px}.pin span{font-size:11px;padding:2px 4px}.box,.task{padding:15px}.intro,.stop small{font-size:14px}.cash{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.cash label{font-size:12px}.leaflet-popup-content{max-width:65vw}.offline{padding-left:5px}.chapter-link{font-size:14px}.icon-button{flex-shrink:0}.article-mode .intro{font-size:14px}.chapter-footer>span{max-width:120px}.chapter-footer button{padding:9px 4px}}
 @media(max-width:365px){.offline,.chapter-bar>span{display:none}.map-toolbar button{padding:8px 6px}.map-caption{font-size:9px}.chapter-footer>span{display:none}}
 @media(max-height:560px){.topbar{height:46px}.workspace{height:calc(100dvh - 46px)}.chapter-bar{height:45px}.chapter-bar .eyebrow,.map-caption,.map-note,.brand small{display:none}h1{font-size:17px;margin:0}.chapter-footer{height:33px}.sidebar{top:46px}.mobile-tabs{padding:2px 10px}.leaflet-control-zoom{margin:5px!important}}
+
+/* Flight days and the five-date switcher */
+.ticket{background:#f8f6ef;border:1px solid #e5e0d4;border-top:3px solid var(--accent);border-radius:10px;padding:16px 12px 10px;display:grid;grid-template-columns:1fr auto 1fr;gap:13px 4px;margin:18px 0 20px;font-variant-numeric:tabular-nums}
+.ticket>div{display:grid;align-content:space-between;row-gap:5px}
+.ticket>div:nth-child(2){text-align:center}.ticket>div:nth-child(3){text-align:right}
+.ticket span{font-size:11px;color:var(--accent);letter-spacing:1px;font-weight:650}.ticket b{font-size:23px;letter-spacing:.4px}.ticket small{font-size:11px;line-height:1.6}
+.ticket>div:nth-child(2) b{color:var(--accent);font-size:18px}
+.ticket footer{grid-column:1/-1;border-top:1px dashed #cfcabc;padding-top:8px;font-size:11px;line-height:1.65;color:#627173}
+#day-filter{max-width:calc(100% - 24px)}#day-filter button{white-space:nowrap}.map-panel{container-type:inline-size}.mode-legend{flex-wrap:wrap;row-gap:3px}.map-caption{max-width:calc(100% - 80px)}
+@container (max-width:440px){
+ #day-filter{width:calc(100% - 24px);left:12px;gap:3px}
+ #day-filter button{flex:1;min-width:0;padding:8px 0;font-size:11px}
+ .map-toolbar{gap:4px;left:10px;right:10px}.map-toolbar button{padding:9px 7px}.map-toolbar>span{display:none}
+ .mode-legend{gap:3px;font-size:10px}.mode-legend i{width:8px}.map-caption{padding:7px;max-width:calc(100% - 65px)}
+}
+@container (max-width:335px){.map-toolbar button{padding:8px 4px;font-size:10px}#basemap-select{padding:8px 3px}.mode-legend{font-size:9px}}
+
+#route-status .shortcut{margin:0;font-size:12px;padding:4px 0}
