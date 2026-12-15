@@ -71,3 +71,27 @@ body{overflow:hidden}
 #map .leaflet-control-attribution{font-size:9px}
 #map{background-color:#eaece5}
 @media(max-width:760px){.hop,.hop p{font-size:14px}.hop small a{padding:5px 0}.journey header button{padding:7px 12px}}
+.booking-plan{margin:19px 0 0;padding:15px 18px;border-left:4px solid #a16a26;background:#faf0dd;color:#554630;line-height:2;font-size:14px;border-radius:0 10px 10px 0}
+.booking-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:14px;margin:0 0 18px}
+.ticket-info{--tint:#e7f0ed;--tone:#275a54;border:1px solid #dbded6;background:#fffefb;border-radius:11px;padding:0 14px;margin:10px 0 0;font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+.ticket-info.must{--tone:#983f2a;--tint:#f9e8df}
+.ticket-info.early{--tone:#805419;--tint:#fcf0d6}
+.ticket-info summary{cursor:pointer;color:var(--tone);font-weight:600;padding:11px 0;font-size:13px}
+.ticket-info p{margin:10px 0;color:#324e51;font-size:14px;line-height:1.75}
+.ticket-info .ticket-tip{color:#596c6d;font-size:13px}
+.ticket-card{display:flex;flex-direction:column;margin:0;padding:17px 18px 0}
+.ticket-top,.wx-row,.ticket-check,.ticket-links{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;font-size:13px}
+.ticket-top{justify-content:space-between;color:#657671}
+.ticket-top span{background:var(--tint);color:var(--tone);border-radius:5px;padding:3px 8px;font-weight:600}
+.ticket-card h4{font-size:20px;color:#243f42;margin:10px 0 0;line-height:1.55}
+.ticket-when{color:var(--tone);margin-bottom:7px;font-size:14px}
+.ticket-check{cursor:pointer;padding:11px 0;border-top:1px solid var(--line);margin-top:auto;color:#355954}
+.ticket-check input{width:18px;height:18px;accent-color:var(--sea);margin:0}
+.ticket-card:has(:checked){border-color:#86ac97;background:#f3f8ef}
+.wx-row{background:#f2f4ee;border-radius:8px;padding:7px 10px;justify-content:space-between;color:#355954}
+.wx-row button{border:1px solid #c4d4c8;background:#fffefb;color:#18554f;border-radius:5px;padding:6px 10px;font-size:12px}
+.ticket-links{margin:3px 0 12px}
+.ticket-links a{color:#15605d;text-underline-offset:3px;padding:4px 0}
+.ticket-links a:first-child{font-weight:600}
+.ticket-info .shortcut{margin-top:2px}
+@media(max-width:760px){.ticket-card{padding:15px 14px 0}.wx-row button{padding:8px 10px}.ticket-check{padding:13px 0}.ticket-info summary{padding:13px 0}}
