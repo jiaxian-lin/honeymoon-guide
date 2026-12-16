@@ -9,20 +9,20 @@ const refs=keys=>'<div class="article-sources">'+keys.map(k=>link(k,sources[k]))
 const h=t=>'<h3 class="section-title">'+t+'</h3>', p=t=>'<div class="text-block"><p>'+t+'</p></div>',note=t=>'<aside class="note">'+t+'</aside>';
 const card=(a,b,c='')=>'<div class="box"><strong>'+a+'</strong><p>'+b+'</p>'+c+'</div>';
 const tab=(id,t)=>'<a class="shortcut" href="#'+id+'">'+t+' →</a>';
-const flights=[['pek','12.31 · 00:30','首都机场 T3 到达','12 月 30 日 21:30 厦门高崎 T4 起飞，跨夜抵京。已过机场线常规末班车时间。'],['hotel','预计 02:00','崇文门 · 首晚入住','跟指示牌到出租车候车区或网约车指定区，三个人同乘。行李多时先确认后备厢空间。','夜间打车'],['cao','01.03 · 07:30 出门','草桥换乘','从崇文门乘 5 号线到宋家庄，换 10 号线经角门东方向到草桥。跟大兴机场线标识走，另留换乘时间。','地铁 5 → 10 号线'],['pkx','目标 09:15 抵达','大兴机场出发','草桥至大兴机场普通票按 35 元/人预留。11:55 大兴起飞，14:55 抵达高崎 T4。若打车，前一晚约好车并预留堵车时间。','大兴机场线']];
+const flights=[['pek','12.31 · 00:30','首都机场 T3 到达','12 月 30 日 21:30 厦门高崎 T4 起飞，跨夜抵京。已过机场线常规末班车时间。'],['hotel','预计 02:00','崇文门速8 · 首晚入住',lodging.name+'，'+lodging.address+'。下车前检查三个人的行李和证件。','夜间打车'],['cao','01.03 · 07:30 出门','草桥换乘','从崇文门乘 5 号线到宋家庄，换 10 号线经角门东方向到草桥。跟大兴机场线标识走，另留换乘时间。','地铁 5 → 10 号线'],['pkx','目标 09:15 抵达','大兴机场出发','草桥至大兴机场普通票按 35 元/人预留。11:55 大兴起飞，14:55 抵达高崎 T4。若打车，前一晚约好车并预留堵车时间。','大兴机场线']];
 const sections=[
  {id:'overview',nav:'全程地图与行程',title:'全程地图与行程 · 北京跨年',k:'THE BIG PICTURE',heading:'三个人去北京，\n在鼓楼下迎新年。',intro:'从厦门飞到北京，沿中轴线走进故宫，在昆明湖边等日落，再一起登上慕田峪。五天四晚，三个白天逛北京。',tags:['12.30 — 01.03','3 人 · 5 天 4 晚','地铁＋步行'],map:true,group:'旅程总览'},
  ...days.map((d,i)=>({...d,map:true,k:'DAY 0'+(i+1)+'   /   '+d.date+'  '+d.week,group:'每日行程'})),
- {id:'flights',nav:'航班与机场接送',title:'厦门往返 · 两座机场',k:'ARRIVAL & DEPARTURE',heading:'首都机场进，\n大兴机场出。',intro:'去程跨夜，回程换机场。以下按航班截图安排，出发前以实际出票信息为准。',tags:['厦门 XMN','首都 PEK','大兴 PKX'],map:true,group:'出行准备',stops:flights,color:'#a2753b',links:['首都机场线','北京地铁'],tip:'首晚要订 12 月 30 日。24 小时前台不保证订单整夜保留，订完务必告知凌晨到店时间。'},
+ {id:'flights',nav:'航班与机场接送',title:'厦门往返 · 两座机场',k:'ARRIVAL & DEPARTURE',heading:'首都机场进，\n大兴机场出。',intro:'去程跨夜，回程换机场。以下按航班截图安排，出发前以实际出票信息为准。',tags:['厦门 XMN','首都 PEK','大兴 PKX'],map:true,group:'出行准备',stops:flights,color:'#a2753b',links:['首都机场线','北京地铁'],tip:'首晚为 12 月 30 日。出发前致电速8前台，确认留房至 31 日凌晨约 02:00。'},
  {id:'prepare',nav:'景点预约与行李',title:'预约日历与购票入口',k:'BEFORE YOU GO',heading:'12 月 24 日，记得约故宫。',intro:'三人同行，先备好姓名和证件信息。在微信里搜索下方官方名称，只在官方页面填资料。买完检查日期、时段和三个人的订单状态。',group:'出行准备'},
- {id:'stay',nav:'住宿与房价',title:'住在地铁旁 · 三家三床房',k:'WHERE TO STAY',heading:'住四晚，每人一张床。',intro:'12 月 30 日入住，1 月 3 日退房。按 3 成人、1 间、4 晚查价。三家均标有窗、独卫及 24 小时前台，距离为平台标注。',group:'旅行手记'},
+ {id:'stay',nav:'住宿 · 崇文门速8',title:'四晚住在崇文门',k:'OUR HOTEL',heading:lodging.name,intro:'12 月 30 日至 1 月 3 日，三人连住四晚。每天从这里出发，晚上回同一家酒店。',group:'旅行手记'},
  {id:'traffic',nav:'逐段交通与导航',title:'五天交通与换乘',k:'GETTING AROUND',heading:'从崇文门出发。',intro:'按崇文门速8精选酒店规划。用时为估算，含通常步行和换乘，不含景点排队。点高德按当时路况重新规划，节日管制和出入口以现场为准。',group:'旅行手记'},
  {id:'food',nav:'北京吃什么',title:'三天的北京味道',k:'AT THE TABLE',heading:'铜锅涮肉，烤鸭和胡同小吃。',intro:'午餐快一点，日落前的时间留给景点。正餐安排在当晚散步的地方，三个人一起点菜。',group:'旅行手记'},
  {id:'cost',nav:'开销总览',title:'开销总览 · 三人分摊',k:'TRAVEL BUDGET',heading:'这一趟，每个人花多少？',intro:'房费与包车三人平摊，其余按人计算。输入实际价格即可重算，修改仅保存在本机。',group:'旅行手记'}
 ];
 let current,filter=0,base=load('transportBase','online'),map,layer,marks={},tileTimer,offlineReason='',selection='',generation=0;
 const routeColor=i=>days[i-1]?.color||'#a2753b';
-function overview(){return tab('prepare','景点预约与购票入口')+tab('traffic','五天逐段交通与导航')+'<div class="overview-days">'+days.map((d,i)=>`<a class="day" href="#${d.id}" style="--day:${d.color}"><span>${d.date}　${d.week} <em>0${i+1} ↗</em></span><strong>${d.title}</strong><small>${d.stops.slice(d.ticket?0:1).map(s=>POI[s[0]][0]).join(' → ')}</small></a>`).join('')+'</div>'+h('先记住这三件事')+p('12 月 24 日 20:00 约故宫。首晚从 30 日起订。回厦门要去大兴机场。')+tab('cost','预算估算')+refs(['路线灵感'])}
+function overview(){return '<a class="stay-link" href="#stay"><small>四晚住宿　12.30 — 01.03</small><strong>'+lodging.name+' ↗</strong><span>西花市大街 130 号 · 导航与前台电话</span></a>'+tab('prepare','景点预约与购票入口')+tab('traffic','五天逐段交通与导航')+'<div class="overview-days">'+days.map((d,i)=>`<a class="day" href="#${d.id}" style="--day:${d.color}"><span>${d.date}　${d.week} <em>0${i+1} ↗</em></span><strong>${d.title}</strong><small>${d.stops.slice(d.ticket?0:1).map(s=>POI[s[0]][0]).join(' → ')}</small></a>`).join('')+'</div>'+h('先记住这三件事')+p('12 月 24 日 20:00 约故宫。30 日出发前确认凌晨留房。回厦门要去大兴机场。')+tab('cost','预算估算')+refs(['路线灵感'])}
 function ticket(c){
  if(!c.ticket)return '';
  const [from,org,depart,to,dst,arrive,when]=c.ticket;
@@ -36,19 +36,43 @@ function connections(c,i,inline=true){
  const item=travelCard(c,i,inline);
  return c.id==='day2'&&i===4?'<details class="bypass"><summary>跳过鸟巢，直接回酒店</summary>'+travelCard(c,'skip',inline)+'</details>'+item:item
 }
-function timeline(c){return ticket(c)+(c.id==='flights'?tab('departure','12.30 去程详情')+tab('return','01.03 返程详情'):'')+c.stops.map(([id,time,name,desc,mode],i)=> (i?connections(c,i-1):'')+`<section class="point"><button class="stop" data-place="${id}" aria-pressed="false"><span class="stop-number">${i+1}</span><span><b>${time}</b><strong>${name}</strong><small>${desc}</small></span></button><div class="mini">${find(id)}${visits[id]?'　'+navLink(visits[id]):''}</div>${bookingInline(id)}</section>`).join('')+(itinerary[c.id].length===c.stops.length?connections(c,c.stops.length-1):'')+note(c.tip)+refs(c.links)+(c.ticket?tab('stay','酒店与电话')+tab('flights','机场接送'):tab('traffic','分段交通')+tab('food','附近吃什么'))}
-function stay(){return note('2026 年 12 月 15 日 Trip.com 含税报价快照，尚未预订。优惠、取消条款与余房可能变化。')+hotels.map(([id,name,cost,no,type,addr,dist,tel,cut,why],i)=>card(name,`<b>¥${cost} / 四晚</b>　人均 ¥${Math.round(cost/3)}<br>${type}　·　${dist}<br>${addr}　<a href="tel:${tel}">${tel}</a><br>${why}<br>查询时显示 ${cut} 前可免费取消。`,find(id)+'　'+link('同日期查房','https://www.trip.com/hotels/detail/?cityId=1&hotelId='+no+'&checkIn=2026-12-30&checkOut=2027-01-03&adult=3&children=0&crn=1&curr=CNY')+'　'+tab('cost-'+i,'按这家算预算'))).join('')+h('给酒店的晚到备注')+p('您好，我们三位成人订了 12 月 30 日起的四晚，航班 31 日凌晨才落地，预计凌晨两点左右到店。麻烦确认整晚留房，并备注晚到，谢谢。')}
+function timeline(c){return ticket(c)+(c.id==='flights'?tab('departure','12.30 去程详情')+tab('return','01.03 返程详情'):'')+c.stops.map(([id,time,name,desc,mode],i)=> (i?connections(c,i-1):'')+`<section class="point"><button class="stop" data-place="${id}" aria-pressed="false"><span class="stop-number">${i+1}</span><span><b>${time}</b><strong>${name}</strong><small>${desc}</small></span></button><div class="mini">${find(id)}${id==='hotel'?'　<a href="#stay">住宿与电话 →</a>':''}${visits[id]?'　'+navLink(visits[id]):''}</div>${bookingInline(id)}</section>`).join('')+(itinerary[c.id].length===c.stops.length?connections(c,c.stops.length-1):'')+note(c.tip)+refs(c.links)+(c.ticket?tab('stay','酒店与电话')+tab('flights','机场接送'):tab('traffic','分段交通')+tab('food','附近吃什么'))}
+function hotelFood(){
+ return card('西花市大街 · 酒店附近吃什么','早餐可去 126 号的南城香，赶早班地铁前先查营业时间。晚餐想吃铜锅涮肉，去 80-3 号的鸽儿李记。想吃烤鸭，可到崇文门外大街的便宜坊哈德门店。','<div class="stay-actions">'+amap('南城香','南城香崇文门店')+amap('鸽儿李记','鸽儿李记花市店')+amap('便宜坊','便宜坊烤鸭店哈德门店')+'</div>')
+}
+function stay(){
+ const {address,phone,listing,reference}=lodging;
+ const quote=budget.room===reference;
+ return `<section class="stay-base">
+ <strong>${address}</strong>
+ <div class="stay-actions">${amap('高德定位酒店',lodging.mapName)}<a href="tel:${phone}">前台 ${phone}</a>${link('酒店资料',listing)}</div>
+ <div class="stay-dates"><div>首晚<b>12.30</b>周三</div><div>预计到店<b>12.31</b>凌晨 02:00</div><div>计划退房<b>01.03</b>早上 07:30</div></div>
+ </section>`+
+ note('首晚按 12 月 30 日算。出发前请前台确认能保留房间至次日凌晨。航班延误时，再通知前台新的到店时间。')+
+ h('凌晨从首都机场到酒店')+
+ p('12 月 31 日 00:30 抵达首都机场 T3，取行李后去 B1 出租车候车区。三人同车，给司机看上方店名和地址。预计车程 40–65 分钟，另留时间等车。')+
+ tab('departure','去程与夜间打车')+tab('return','退房后去大兴机场')+
+ h('崇文门站 C 口 · 地铁 2、5 号线')+
+ card('酒店 → 地铁站',startWalk.hint+' 步行约 '+distLabel(startWalk)+'。',navLink(startWalk))+
+ card('地铁站 → 酒店',endWalk.hint,navLink(endWalk))+
+ hotelFood()+tab('food','每日餐饮安排')+
+ h('四晚住宿预算')+
+ p(`${quote?'12 月 15 日查询的三人间参考价':'本机填写的四晚房费'}合计 <b>¥${budget.room.toLocaleString('zh-CN')}</b>，三人平摊每人约 ¥${Math.round(budget.room/3)}，每人每晚约 ¥${Math.round(budget.room/12)}。房型、床型和实付金额以订单为准。`)+
+ tab('cost','填写实际房费并平摊')+
+ h('给前台的晚到备注')+p('您好，我们三位成人从 12 月 30 日起住四晚。飞机 31 日凌晨才落地，预计凌晨两点左右到店。请帮忙备注晚到，并确认能保留房间到我们抵达，谢谢。')
+}
 function traffic(){return days.map((c,j)=>`<details class="ride-day" ${j===0?'open':''}><summary>${c.date}　${c.nav}</summary>${itinerary[c.id].map((_,i)=>connections(c,i,false)).join('')}${c.id==='day3'?note(visits.wall.hint):''}${tab(c.id,'查看当天地图')}</details>`).join('')+h('导航与地图')+p('路程按地图估算。高德会重新选路，车站出口以站内标识为准。街道图实线按公开道路或轨道绘制。虚线表示站内衔接、部分景区动线、安检区或航班，仅供参考。')+refs(['北京地铁','站间信息','崇文门出口','天坛东门出口','雍和宫出口','前门出站','大兴机场线','首都机场出租车','景区摆渡车'])+p(link('© OpenStreetMap 贡献者 · ODbL','https://www.openstreetmap.org/copyright')+'　'+link('FOSSGIS / OSRM','https://routing.openstreetmap.de/about.html'))+h('包车询价时可以直接发')+note('1 月 2 日三位成人，预计 11:10 从雍和宫附近出发，去慕田峪长城游客中心，约 15:30 返程，送至前门大街南侧珠市口站附近。请报全程含高速费、停车费和等候费的价格，说明超时收费、节假日加价、取消条件和上下车位置。')+p('包车预算合计 540–900 元，尚未取得报价。若改乘旅游专线，需重新排天坛和雍和宫，先确认末班返程。')+refs(['北京地铁','慕田峪游览'])+tab('flights','两座机场的走法')}
-function food(){return card('12.31　银锭桥边涮羊肉','出故宫前先垫点简餐。傍晚在银锭桥附近吃铜锅涮肉，先点手切羊肉、白菜、冻豆腐和烧饼，蘸麻酱。想换口味就去烟袋斜街吃炙子烤肉。',amap('鸦儿李记','鸦儿李记涮肉银锭桥店')+'　'+amap('烤肉季','烤肉季饭庄烟袋斜街店'))+card('01.01　西苑午饭，回城吃热菜','北大西门拍完照，在西苑附近找炸酱面或饺子。若去鸟巢，晚餐可在奥体附近吃羊蝎子。若直接回酒店，崇文门附近吃家常菜更省路。',amap('西苑炸酱面')+'　'+amap('懂羊帝','懂羊帝羊蝎子小关店')+'　'+amap('崇文门京菜'))+card('01.02　前门吃烤鸭','上午随身带水和简餐。返城后先查四季民福等位，三人可以先点一只烤鸭、一道素菜，按食量加菜。排队太久就去鲜鱼口，尝试炒肝、包子、豌豆黄。',amap('四季民福','四季民福烤鸭店前门店')+'　'+amap('天兴居','天兴居鲜鱼口店'))+note('每天每人预留 120–180 元。跨年酒水和纪念品另算。以上是顺路备选，节日营业时间、等位规则和价格以门店为准。')+refs(['北京餐馆'])}
-const fields=[['room','四晚房费 · 三人合计',1392],['car','长城包车 · 三人合计',720],['meal','三天餐饮 · 每人',450],['ride','机场与市内交通 · 每人',185],['flight','往返机票 · 每人',0],['other','其他费用 · 每人',0]];
+function food(){return hotelFood()+tab('stay','酒店地址与步行导航')+card('12.31　银锭桥边涮羊肉','出故宫前先垫点简餐。傍晚在银锭桥附近吃铜锅涮肉，先点手切羊肉、白菜、冻豆腐和烧饼，蘸麻酱。想换口味就去烟袋斜街吃炙子烤肉。',amap('鸦儿李记','鸦儿李记涮肉银锭桥店')+'　'+amap('烤肉季','烤肉季饭庄烟袋斜街店'))+card('01.01　西苑午饭，回城吃热菜','北大西门拍完照，在西苑附近找炸酱面或饺子。若去鸟巢，晚餐可在奥体附近吃羊蝎子。若直接回酒店，崇文门附近吃家常菜更省路。',amap('西苑炸酱面')+'　'+amap('懂羊帝','懂羊帝羊蝎子小关店')+'　'+amap('崇文门京菜'))+card('01.02　前门吃烤鸭','上午随身带水和简餐。返城后先查四季民福等位，三人可以先点一只烤鸭、一道素菜，按食量加菜。排队太久就去鲜鱼口，尝试炒肝、包子、豌豆黄。',amap('四季民福','四季民福烤鸭店前门店')+'　'+amap('天兴居','天兴居鲜鱼口店'))+note('每天每人预留 120–180 元。跨年酒水和纪念品另算。以上是顺路备选，节日营业时间、等位规则和价格以门店为准。')+refs(['北京餐馆'])}
+const fields=[['room','速8 四晚房费 · 三人合计',lodging.reference],['car','长城包车 · 三人合计',720],['meal','三天餐饮 · 每人',450],['ride','机场与市内交通 · 每人',185],['flight','往返机票 · 每人',0],['other','其他费用 · 每人',0]];
 const budget={...Object.fromEntries(fields.map(([k,,v])=>[k,v])),...load('cost',{})};
+// 旧版选过其他酒店的报价仅用于旧版对比，保留自行填写的其余预算。
+if(!load('stayVersion',false)&&[1547,1838].includes(budget.room))budget.room=lodging.reference;
 function cost(){
- return '<div class="bill" aria-live="polite" id="bill"></div><label class="choose">住宿方案<select id="pick">'+hotels.map((a,i)=>'<option value="'+i+'">'+a[1]+'</option>').join('')+'<option value="-1">手动填写房费</option></select></label><div class="cash">'+fields.map(([k,n])=>`<label>${n}<input id="cash-${k}" type="number" step="1" min="0" max="999999" inputmode="numeric" value="${Number(budget[k])||0}"></label>`).join('')+'</div><button id="reset">恢复参考预算</button>'+note('默认以房价快照和各项预留区间的中间值计算。机票未计入，请填实际出票价。餐饮每人 360–540 元，市内及机场交通每人 135–235 元，长城往返包车共 540–900 元。')+h('成人门票明细 · 每人 355 元')+p('故宫 40 ＋ 珍宝馆 10 ＋ 钟表馆 10 ＋ 景山 2 ＋ 圆明园通票 25 ＋ 颐和园 20 ＋ 天坛联票 28 ＋ 雍和宫 25 ＋ 慕田峪 195。长城已含往返摆渡和封闭缆车。两馆可选，均按成人全票预留。')+tab('stay','对比三家酒店')
+ return '<div class="bill" aria-live="polite" id="bill"></div><div class="cash">'+fields.map(([k,n])=>`<label>${n}<input id="cash-${k}" type="number" step="1" min="0" max="999999" inputmode="numeric" value="${Number(budget[k])||0}"></label>`).join('')+'</div><button id="reset">恢复参考预算</button>'+note('速8 四晚按 12 月 15 日的参考价 ¥1,392 估算，可填入实际总价。机票默认填 0，请按每人往返票价填写。餐饮每人 360–540 元，市内及机场交通每人 135–235 元，长城往返包车共 540–900 元。')+h('成人门票明细 · 每人 355 元')+p('故宫 40 ＋ 珍宝馆 10 ＋ 钟表馆 10 ＋ 景山 2 ＋ 圆明园通票 25 ＋ 颐和园 20 ＋ 天坛联票 28 ＋ 雍和宫 25 ＋ 慕田峪 195。长城已含往返摆渡和封闭缆车。两馆可选，均按成人全票预留。')+tab('stay','查看崇文门速8住宿安排')
 }
 function sum(){
  const {room,car,ride,meal,flight,other}=budget,total=room+car+(355+ride+meal+flight+other)*3;
- $('pick').value=hotels.findIndex(a=>a[2]===room);
- $('bill').innerHTML='<span>预计每人　'+(flight?'含机票':'未含机票')+'</span><strong>¥ '+Math.round(total/3).toLocaleString()+'</strong><span>三人合计 ¥ '+Math.round(total).toLocaleString()+'　·　含门票 ¥ 1,065</span>';save('cost',budget)
+ $('bill').innerHTML='<span>预计每人　'+(flight?'含机票':'未含机票')+'</span><strong>¥ '+Math.round(total/3).toLocaleString()+'</strong><span>三人合计 ¥ '+Math.round(total).toLocaleString()+'　·　含门票 ¥ 1,065</span>';save('cost',budget);save('stayVersion',1)
 }
 const art='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(atlas());
 const coord=id=>base!=='offline'?POI[id].slice(3,5):[-POI[id][2],POI[id][1]];
@@ -236,7 +260,7 @@ function menu(open){
 function go(id){if(location.hash==='#'+id)render();else location.hash=id}
 function render(){
  clearFocus();
- let id=location.hash.slice(1);if(/^cost-[012]$/.test(id)){budget.room=hotels[+id.at(-1)][2];history.replaceState(null,'','#cost');id='cost'}
+ let id=location.hash.slice(1);if(/^cost-[012]$/.test(id)){history.replaceState(null,'','#cost');id='cost'}
  current=sections.find(s=>s.id===id)||sections[0];filter=0;
  const c=current,i=sections.indexOf(c),all=c.id==='overview';
  if(mobile())menu(false);
@@ -278,7 +302,6 @@ document.addEventListener('change',e=>{
  const t=e.target;
  if(t.id==='basemap-select'){base=t.value;clearFocus();save('transportBase',base);offlineReason='';makeMap()}
  if(t.dataset.task!==undefined){save('task'+t.dataset.task,t.checked);progress()}
- if(t.id==='pick'){if(+t.value===-1){$('cash-room').focus();return}budget.room=hotels[+t.value][2];$('cash-room').value=budget.room;sum()}
 });
 detail.addEventListener('input',e=>{if(e.target.id.startsWith('cash-')){const t=e.target;let v=Math.max(0,Math.min(999999,+t.value));if(v!==+t.value)t.value=v;budget[t.id.slice(5)]=v;sum()}});
 addEventListener('hashchange',render);

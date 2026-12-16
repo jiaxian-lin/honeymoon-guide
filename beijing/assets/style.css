@@ -95,3 +95,14 @@ body{overflow:hidden}
 .ticket-links a:first-child{font-weight:600}
 .ticket-info .shortcut{margin-top:2px}
 @media(max-width:760px){.ticket-card{padding:15px 14px 0}.wx-row button{padding:8px 10px}.ticket-check{padding:13px 0}.ticket-info summary{padding:13px 0}}
+.stay-link,.stay-base{display:block;background:#edf3ee;color:#254c50;border:1px solid #cfdfd5;border-radius:12px;margin:8px 0 18px;padding:16px;text-decoration:none}
+.stay-link small,.stay-link span{display:block;color:#466963;font-size:12px;line-height:1.6}
+.stay-link strong{display:block;font-size:15px;line-height:1.6;margin:3px 0}
+.stay-link:hover{border-color:#397065}
+.stay-base{padding:clamp(14px,3vw,26px);line-height:1.65}
+.stay-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stay-actions a{display:inline-block;background:#fffef9;color:#20575b;border:1px solid #bed2cb;border-radius:8px;padding:8px 12px;text-decoration:none;font-size:13px}
+.stay-base .stay-actions a:first-child,.stay-actions a:hover{color:#fff;background:#24565b;border-color:#24565b}
+.stay-dates{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;padding-top:16px;border-top:1px solid #cfdfd5;text-align:center;color:#4a6968;font-size:13px;font-variant-numeric:tabular-nums}
+.stay-dates div+div{border-left:1px solid #cfdfd5}
+.stay-dates b{display:block;color:#22484a;font-size:clamp(18px,2.2vw,25px)}
