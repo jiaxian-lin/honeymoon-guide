@@ -1,5 +1,7 @@
 // 按本次游览范围区分入园、入馆和仅在外面合影。办理状态只写入本机。
 const ticketSites={
+ 慕巴士午后班:sources.慕巴士午后班,复班公告:sources.复班公告,雁栖湖公园:sources.雁栖湖公园,
+ '916快车时刻':sources['916快车时刻'],北京公交:sources.北京公交,
  广场预约入口:'https://yuyue2026.tamgw.beijing.gov.cn/web/index.html#/index',
  广场预约提示:sources.广场预约,
  故宫订票指引:'https://ticket.dpm.org.cn/',
@@ -27,12 +29,12 @@ const bookings={
   tip:'提前 1–7 天办理。你们上午先逛广场，下午再进故宫，按两个行程分别预约。只看广场，不用约天安门城楼。'},
  wall:{name:'慕田峪长城',task:'wall',date:'01.02 午后',level:'must',tag:'实名预约购票',when:'现在可查票 · 提前 30 天内',
   links:['慕田峪官方订票','长城购票须知'],
-  how:'打开官网票务预订，选 1 月 2 日日场，填写三人实名信息。核对订单是否包含门票、往返摆渡车、双程封闭式缆车，缺哪项再单买。',
-  tip:'去 14 号敌楼选封闭缆车，索道和滑道的票不通用。出发前查风雪停运通知，包车需另订。'},
+  how:'先问慕巴士能否代订、是否赠送摆渡。自行购票时打开景区官网，选 1 月 2 日日场，填写三人实名信息。核对订单是否包含门票、往返摆渡车、双程封闭式缆车，缺哪项再单买。',
+  tip:'去 14 号敌楼选封闭缆车，索道和滑道的票不通用。出发前查风雪停运通知，单程巴士需另订。'},
  lama:{name:'雍和宫',task:'lama',date:'01.02 上午',level:'early',tag:'建议提前买',when:'1 月 2 日可选时就买',
   wx:'雍和宫游客信众服务',channel:'微信公众号',links:['雍和宫购票码','雍和宫购票说明'],
   how:'进入预约购票 → 入园日期选 1 月 2 日 → 立即预约 → 选票种和 3 张票，逐人填写实名信息，支付后在订单管理核对。',
-  tip:'常规也可在票务处理中心现场买。当天 11:10 要坐车去长城，建议先买好。元旦如有特别安排，以公众号通知为准。'},
+  tip:'常规也可在票务处理中心现场买。当天 10:50 要离开去东直门，建议先买好。元旦如有特别安排，以公众号通知为准。'},
  yuan:{name:'圆明园',task:'yuan',date:'01.01 上午',level:'early',tag:'建议提前买',when:'建议 12 月 30 日前查票',
   wx:'圆明园遗址公园',channel:'微信公众号',links:['圆明园购票码','圆明园票价'],
   how:'进入公园购票，选 1 月 1 日，买 3 张含西洋楼遗址的通票，支付后核对订单。我们从长春园东门进，去看大水法、海晏堂和黄花阵。',
@@ -51,7 +53,12 @@ const bookings={
  nest:{name:'鸟巢与水立方',tag:'只拍外景',how:'在公共区域拍外景，不买场馆参观票。元旦如遇活动封控，按现场指示绕行，或直接回酒店。'},
  lake:{name:'什刹海',tag:'街区免约',how:'沿湖散步、走银锭桥和烟袋斜街，无需景点预约。'},
  drum:{name:'鼓楼',tag:'只拍外景',how:'只拍楼外和街景，无需预约登楼。跨年餐厅或倒数活动另向商家订位。'},
- front:{name:'前门大街与大栅栏',tag:'街区免约',how:'逛街、吃饭无需预约景点。本次不登正阳门城楼，也不在当天进入天安门广场。'}
+ meet:{name:'慕巴士 · 只订去程',task:'muOneWay',date:'01.02 12:00',level:'must',tag:'单程车票',when:'先确认午班与三人余位',
+  links:['慕巴士午后班','复班公告'],
+  how:'官网公告计划 1 月 1 日恢复午班。打开慕巴士官网午后班页面，核对 1 月 2 日东直门 → 慕田峪，选 12:00 出发、单程、成人 3 人。每人参考 40 元。若页面打不开或只显示往返，请致电 <a href="tel:4006603560">400-660-3560</a> 确认单程订法。',
+  tip:'11:50 前在东直门地铁站 C 口集合，以订单通知为准。告知工作人员自行返程，并核实摆渡票。'},
+ yan:{name:'雁栖湖公园',tag:'免费滨水区',links:['雁栖湖公园'],how:'只走开放的滨水步道。出发前查看冬季公告，若现场限流或关闭，直接回怀柔汽车站。'},
+ huai:{name:'怀柔汽车站',tag:'916 快返程',links:['916快车时刻','北京公交'],how:'查北京公交 916 快，起点选怀柔汽车站，终点为东直门枢纽站。节日出发前再次核对末班车。'}
 };
 function bookingBody(b){
  const channel=b.wx?`<div class="wx-row"><span>${b.channel} · <strong>${b.wx}</strong></span><button data-copy-wx="${b.wx}" aria-label="复制微信搜索名${b.wx}">复制名称</button></div>`:'';
@@ -64,28 +71,28 @@ function bookingInline(id){
 }
 function bookingCard(id){
  const b=bookings[id];
- return `<section class="ticket-info ticket-card ${b.level}"><div class="ticket-top"><span>${b.tag}</span>${b.date} 参观</div><h4>${b.name}</h4><strong class="ticket-when">${b.when}</strong>${bookingBody(b)}
- <label class="ticket-check"><input type="checkbox" data-task="${b.task}" ${load('task'+b.task,false)?'checked':''}>已核对三人${id==='square'?'预约记录':'门票'}</label></section>`
+ return `<section class="ticket-info ticket-card ${b.level}"><div class="ticket-top"><span>${b.tag}</span>${b.date}</div><h4>${b.name}</h4><strong class="ticket-when">${b.when}</strong>${bookingBody(b)}
+ <label class="ticket-check"><input type="checkbox" data-task="${b.task}" ${load('task'+b.task,false)?'checked':''}>已核对三人${id==='square'?'预约记录':id==='meet'?'单程车票':'门票'}</label></section>`
 }
 function prepare(){
  const task=(key,name,desc)=>`<label class="task"><input type="checkbox" data-task="${key}" ${load('task'+key,false)?'checked':''}><span><strong>${name}</strong><small>${desc}</small></span></label>`;
  const cards=ids=>'<div class="booking-grid">'+ids.map(bookingCard).join('')+'</div>';
- return `<div class="booking-plan"><strong>现在　</strong>查慕田峪日场，联系包车。<br><strong>12.24　</strong>约广场上午场，20:00 抢故宫下午票。<br><strong>出发前　</strong>买好两园、天坛和雍和宫的票，复核节日公告。</div>`+
+ return `<div class="booking-plan"><strong>现在　</strong>先查慕巴士去程余位，再核对长城门票。<br><strong>12.24　</strong>约广场上午场，20:00 抢故宫下午票。<br><strong>出发前　</strong>买好两园、天坛和雍和宫的票，复核节日公告。</div>`+
  '<div class="meter" id="progress" aria-live="polite"></div>'+
- h('优先预约')+cards(['palace','square','wall'])+
+ h('优先预约')+cards(['palace','square','meet','wall'])+
  note('如果没抢到 12 月 31 日的故宫票，可在 12 月 25 日 20:00 试约 1 月 1 日。改期成功再把故宫、广场、景山和两园对调，取消不用的预约，重新核对每张票的日期。')+
  h('元旦人多，建议先买')+cards(['yuan','lama'])+
  h('通常无需提前预约，可现场购票')+cards(['hill','yi','temple'])+
- h('只逛街区或拍外景')+p('什刹海、烟袋斜街、鼓楼外、前门大街、大栅栏和鸟巢、水立方外景，按本次走法无需预约场馆。活动管控以现场为准。')+
+ h('只逛街区或拍外景')+p('什刹海、烟袋斜街、鼓楼外、簋街和鸟巢、水立方外景，按本次走法无需预约场馆。活动管控以现场为准。')+
  ['qh','bd'].map(k=>'<details class="ticket-info"><summary>'+bookings[k].name+' · 校外免约，入校怎么约</summary>'+bookingBody(bookings[k])+'</details>').join('')+
  h('住宿、用车与行李')+
  task(0,'崇文门速8 · 确认凌晨留房','核对 12 月 30 日起四晚的订单和三人床位。请前台确认留房至 31 日凌晨约 02:00。')+tab('stay','酒店电话与晚到备注')+
- task('car','1 月 2 日包车','确认 11:10 雍和宫附近上车、15:30 慕田峪集合返城，以及等候、停车和高速费。')+
- tab('traffic','查看包车询价文案')+
+ task('return916','1 月 2 日回城','出发前查雁栖湖公园开放情况和 916 快末班时间。下山晚就跳过湖边，直接去怀柔汽车站。')+
+ tab('day3','查看长城、雁栖湖与返程路线')+
  task(5,'出发前两三天再核对','复核航站楼、各景点元旦安排、地铁末班车和雍和宫管制。去长城当天早上再查缆车运行。')+
- task(6,'证件与电量','三人带齐预约时使用的证件原件、手机、充电器和符合乘机规定的充电宝。订单和司机联系方式另存在自己手机上。')+
+ task(6,'证件与电量','三人带齐预约时使用的证件原件、手机、充电器和符合乘机规定的充电宝。订单和巴士联系方式另存在自己手机上。')+
  task(7,'北京冬季穿搭','保暖内层、抓绒、防风羽绒服、厚袜、防滑鞋、帽子、围巾、手套、润唇膏和保温杯。')+
- note('2026 年 12 月 15 日按官方常规规则整理。查票日期是提醒，节假日放票和余量以官方页面为准。勾选仅记录本机进度，不会提交预约。')
+ note('2026 年 12 月 16 日整理。查票日期是提醒，节假日放票和余量以官方页面为准。勾选仅记录本机进度，不会提交预约。')
 }
 async function copySearchName(button){
  const name=button.dataset.copyWx;

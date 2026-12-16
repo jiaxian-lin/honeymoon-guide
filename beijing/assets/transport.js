@@ -1,5 +1,5 @@
 // 顺序与每天的行程点对应。最后一段为回程。~ 表示园内动线示意，- 表示反向。
-const modes={rail:['地铁','#7950a0','bus'],walk:['步行','#187652','walk'],car:['打车','#176a96','car'],coach:['包车','#ae4831','car'],plane:['航班','#a07221'],park:['景区接驳','#a07221']};
+const modes={rail:['地铁','#7950a0','bus'],walk:['步行','#187652','walk'],car:['打车','#176a96','car'],coach:['慕巴士','#ae4831'],bus:['916 快','#275c77','bus'],plane:['航班','#a07221'],park:['景区接驳','#a07221']};
 const step=(type,key,from,to,hint,title)=>({type,key,from,to,hint,title:title||modes[type][0]});
 const foot=(...a)=>step('walk',...a),taxi=(...a)=>step('car',...a);
 const metro=(key,from,to,title,hint)=>step('rail',key,from,to,hint,title);
@@ -28,9 +28,12 @@ const itinerary={
  day3:[
  leg('20–30 分钟',startWalk,metro('m5s','崇文门','天坛东门','5 号线','往宋家庄方向坐 2 站，经磁器口到天坛东门，A 口出。')),
  leg('35–45 分钟',metro('m5n','天坛东门','雍和宫','5 号线','回到天坛东门站 A 口，往天通苑北方向坐 8 站，F 口出。'),foot('lama','雍和宫站 F 口','雍和宫入口','沿雍和宫大街向南步行约 5 分钟到牌楼。')),
- leg('约 1.5–2 小时车程',foot('pickup','雍和宫入口','雍和宫桥东附近','约 11:00 离开，向北步行到与司机约好的合法上车点。若管制，提前确认新位置。'),step('coach','wallup','雍和宫桥东附近','慕田峪景区停车场','11:10 左右上车，走京承高速方向。下车先和司机确认返程集合位置，再去游客中心。')),
- leg('约 2–2.5 小时车程',step('coach','walldown','慕田峪景区停车场','珠市口站附近','15:30 集合，包车返城。在珠市口东大街允许下车处下车。'),foot('front','珠市口站','前门站','从南往北逛前门大街，途中拐进鲜鱼口、大栅栏吃晚饭，最后往正阳门方向走。纯步行约 30 分钟。')),
- leg('15–25 分钟',homeRail,endWalk)],
+ leg('20–30 分钟',foot('toLamaMetro','雍和宫入口','雍和宫站 C 口','出牌楼后沿雍和宫大街向北，到 2 号线入口，预留安检时间。'),metro('lamaEast','雍和宫','东直门','2 号线','往东直门方向坐 1 站，C 口出。11:30 前找到慕巴士集合点，按订单通知候车。')),
+ leg('12:00–约 13:30',step('coach','muRoad','东直门 C 口','慕田峪景区停车场','11:50 前集合，三人只买去程，参考每人 40 元。上车说明返程自理，确认摆渡票和下车点。节日堵车先取消湖边散步。')),
+ leg('40–50 分钟 · 可选',taxi('yanTaxi','慕田峪景区停车场','雁栖湖公园','15:30 以前能坐上车、预计 16:30 前能抵达再去。三人一车约 60–90 元，目的地选雁栖湖公园，别选雁栖湖站。')),
+ leg('20–30 分钟',taxi('huaiTaxi','雁栖湖公园','怀柔汽车站','16:50 左右开始叫车，17:00 离开。三人一车约 30–50 元，目的地选怀柔汽车站 916 快上车点。')),
+ leg('约 1.5–2.5 小时',step('bus','huaiRoad','怀柔汽车站','东直门枢纽站','认准 916 快，往东直门枢纽站方向坐到终点。争取 18:00 前上车，每人预留 12 元。使用公交码时上下车都刷码。'),foot('toDinner','东直门枢纽站','簋街东段','沿东直门内大街向西走约 20 分钟。晚点或太冷就从枢纽直接进 2 号线。')),
+ leg('35–45 分钟',foot('fromDinner','簋街东段','东直门站','饭后沿东直门内大街向东返回地铁站，约 10 分钟。'),metro('eastHome','东直门','崇文门','2 号线','往东四十条方向坐 5 站，经朝阳门、建国门、北京站，到崇文门下车。'),endWalk)],
  return:[
  leg('50–70 分钟',startWalk,metro('m5a','崇文门','宋家庄','5 号线','往宋家庄方向坐 5 站到终点，换 10 号线。'),metro('m10','宋家庄','草桥','10 号线','往石榴庄方向坐 5 站，经大红门、角门东、角门西到草桥。跟大兴机场线指示换乘，预留 10–15 分钟。')),
  leg('预留 35 分钟',metro('air','草桥','大兴机场','大兴机场线','往大兴机场方向坐 2 站，经大兴新城。普通票每人 35 元，另计市内地铁费。下车按国内出发指示上楼。')),
@@ -38,6 +41,8 @@ const itinerary={
 };
 itinerary.flights=[itinerary.departure[1],...itinerary.return.slice(0,2)];
 const skipNest=leg('约 75–95 分钟',viaWest,metro('m4back','西苑','宣武门','4 号线','往天宫院方向坐 15 站，在宣武门换 2 号线。'),metro('m2back','宣武门','崇文门','2 号线','往和平门方向坐 3 站，经前门到崇文门。'),endWalk);
+const skipLake=leg('约 35–50 分钟',taxi('directTaxi','慕田峪景区停车场','怀柔汽车站','若 15:30 还在山上、叫不到车或天气不佳，下山后直接打车去怀柔汽车站，接下方 916 快回东直门。按实际车费修改预算。'));
+const bypassFor=id=>id==='day3'?skipLake:skipNest;
 const visits={
  palace:foot('~palace','午门','神武门','沿中轴线由南向北游览。'),
  hill:foot('~hill','景山南门','景山西门','上万春亭后沿西侧步道下山。'),
@@ -57,7 +62,7 @@ Object.assign(paths,{
  '~hill':[paths.palace.at(-1),placeXY('hill'),paths.lakeside[0]],
  '~yuan':[paths.east.at(-1),placeXY('yuan'),[40.0122,116.3027],[40.009,116.3026],[40.004,116.3067],paths.qh[0]],
  '~yi':[paths.gate.at(-1),[39.99674,116.26368],[39.9978,116.265],[39.9958,116.2678],[39.9959,116.2734],[39.9945,116.2741],[39.9902,116.274],placeXY('yi'),paths.station[0]],
- '~wall':[paths.wallup.at(-1),[40.41643,116.53789],[40.41841,116.54157],[40.42424,116.55085],[40.42955,116.55585],[40.43114,116.55776],[40.434,116.557]]
+ '~wall':[paths.muRoad.at(-1),[40.41643,116.53789],[40.41841,116.54157],[40.42424,116.55085],[40.42955,116.55585],[40.43114,116.55776],[40.434,116.557]]
 });
 const trace=s=>s.key.startsWith('-')?[...paths[s.key.slice(1)]].reverse():paths[s.key];
 const distLabel=s=>{
@@ -75,13 +80,14 @@ function amapPoint([lat,lon],name){
  return [(lon+dx*180/(a*Math.cos(rad)*pi)).toFixed(6),(lat+dy*v*180/(a*(1-e)*pi)).toFixed(6),encodeURIComponent(name)].join(',');
 }
 function navLink(s){
+ if(s.type==='coach')return link('慕巴士班次与票价',sources.慕巴士午后班);
  const mode=modes[s.type][2];if(!mode||s.key.startsWith('~'))return '';
  const points=trace(s);
  return link('高德'+({bus:'公交',walk:'步行',car:'驾车'})[mode],'https://uri.amap.com/navigation?from='+amapPoint(points[0],s.from)+'&to='+amapPoint(points.at(-1),s.to)+'&mode='+mode+'&city=%E5%8C%97%E4%BA%AC&callnative=1');
 }
 function travelCard(c,i,inline=true){
- const bypass=i==='skip',group=bypass?skipNest:itinerary[c.id][i],home=bypass||i===c.stops.length-1;
- const head=bypass?'不去鸟巢 · 直接回酒店':home?'回酒店':c.id==='flights'&&i===1?'01.03 退房后':'下一段';
+ const bypass=i==='skip',group=bypass?bypassFor(c.id):itinerary[c.id][i],home=bypass||i===c.stops.length-1;
+ const head=bypass?(c.id==='day3'?'长城直达怀柔汽车站':'不去鸟巢 · 直接回酒店'):home?'回酒店':c.id==='flights'&&i===1?'01.03 退房后':'下一段';
  const key=c.id+'-'+i;
  return `<section class="journey" id="leg-${key}"><header><b>${head}</b><span>${group.time}</span>${inline?'<button data-leg="'+i+'">看路线</button>':''}</header>`+
  group.steps.map(s=>`<div class="hop" style="--route:${modes[s.type][1]}"><div><b>${s.title}</b> ${s.from} → ${s.to}</div><p>${s.hint}</p><small>${distLabel(s)} ${navLink(s)}</small></div>`).join('')+'</section>';
