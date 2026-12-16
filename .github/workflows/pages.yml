@@ -33,6 +33,9 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+      # The Pages artifact can take a few seconds to appear after upload.
+      - name: Wait for Pages artifact indexing
+        run: sleep 15
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
