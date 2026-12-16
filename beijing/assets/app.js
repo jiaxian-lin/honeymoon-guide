@@ -17,7 +17,7 @@ const sections=[
  {id:'prepare',nav:'景点预约与行李',title:'预约日历与购票入口',k:'BEFORE YOU GO',heading:'12 月 24 日，记得约故宫。',intro:'三人同行，先备好姓名和证件信息。在微信里搜索下方官方名称，只在官方页面填资料。买完检查日期、时段和三个人的订单状态。',group:'出行准备'},
  {id:'stay',nav:'住宿 · 崇文门速8',title:'四晚住在崇文门',k:'OUR HOTEL',heading:lodging.name,intro:'12 月 30 日至 1 月 3 日，三人连住四晚。每天从这里出发，晚上回同一家酒店。',group:'旅行手记'},
  {id:'traffic',nav:'逐段交通与导航',title:'五天交通与换乘',k:'GETTING AROUND',heading:'从崇文门出发。',intro:'按崇文门速8精选酒店规划。用时为估算，含通常步行和换乘，不含景点排队。点高德按当时路况重新规划，节日管制和出入口以现场为准。',group:'旅行手记'},
- {id:'food',nav:'北京吃什么',title:'三天的北京味道',k:'AT THE TABLE',heading:'铜锅涮肉，烤鸭和胡同小吃。',intro:'午餐快一点，日落前的时间留给景点。正餐安排在当晚散步的地方，三个人一起点菜。',group:'旅行手记'},
+ {id:'food',nav:'北京吃什么',title:'五天沿途吃什么',k:'AT THE TABLE',heading:'铜锅涮肉，烤鸭和胡同小吃。',intro:'跟着当天路线找吃的。午餐避开长队，晚餐给三个人留一桌热菜。',group:'旅行手记'},
  {id:'cost',nav:'开销总览',title:'开销总览 · 三人分摊',k:'TRAVEL BUDGET',heading:'这一趟，每个人花多少？',intro:'房费和怀柔往返交通由三人平摊，其余按人计算。输入实际价格即可重算，修改仅保存在本机。',group:'旅行手记'}
 ];
 let current,filter=0,base=load('transportBase','online'),map,layer,marks={},tileTimer,offlineReason='',selection='',generation=0;
@@ -37,9 +37,9 @@ function connections(c,i,inline=true){
  if(c.id==='day3'&&i===4)return '<details class="bypass"><summary>15:30 还没出发？跳过雁栖湖，直接去怀柔汽车站</summary>'+travelCard(c,'skip',inline)+'</details>'+item;
  return c.id==='day2'&&i===4?'<details class="bypass"><summary>跳过鸟巢，直接回酒店</summary>'+travelCard(c,'skip',inline)+'</details>'+item:item
 }
-function timeline(c){return ticket(c)+(c.id==='flights'?tab('departure','12.30 去程详情')+tab('return','01.03 返程详情'):'')+c.stops.map(([id,time,name,desc,mode],i)=> (i?connections(c,i-1):'')+`<section class="point"><button class="stop" data-place="${id}" aria-pressed="false"><span class="stop-number">${i+1}</span><span><b>${time}</b><strong>${name}</strong><small>${desc}</small></span></button><div class="mini">${find(id)}${id==='hotel'?'　<a href="#stay">住宿与电话 →</a>':''}${visits[id]?'　'+navLink(visits[id]):''}</div>${bookingInline(id)}</section>`).join('')+(itinerary[c.id].length===c.stops.length?connections(c,c.stops.length-1):'')+note(c.tip)+refs(c.links)+(c.ticket?tab('stay','酒店与电话')+tab('flights','机场接送'):tab('traffic','分段交通')+tab('food','附近吃什么'))}
+function timeline(c){return ticket(c)+(c.id==='flights'?tab('departure','12.30 去程详情')+tab('return','01.03 返程详情'):'')+c.stops.map(([id,time,name,desc,mode],i)=> (i?connections(c,i-1):'')+`<section class="point"><button class="stop" data-place="${id}" aria-pressed="false"><span class="stop-number">${i+1}</span><span><b>${time}</b><strong>${name}</strong><small>${desc}</small></span></button><div class="mini">${find(id)}${id==='hotel'?'　<a href="#stay">住宿与电话 →</a>':''}${visits[id]?'　'+navLink(visits[id]):''}</div>${bookingInline(id)}${foodStop(c.id,id)}</section>`).join('')+(itinerary[c.id].length===c.stops.length?connections(c,c.stops.length-1):'')+note(c.tip)+refs(c.links)+(c.ticket?tab('stay','酒店与电话')+tab('flights','机场接送'):tab('traffic','分段交通')+tab('food','附近吃什么'))}
 function hotelFood(){
- return card('西花市大街 · 酒店附近吃什么','早餐可去 126 号的南城香，赶早班地铁前先查营业时间。晚餐想吃铜锅涮肉，去 80-3 号的鸽儿李记。想吃烤鸭，可到崇文门外大街的便宜坊哈德门店。','<div class="stay-actions">'+amap('南城香','南城香崇文门店')+amap('鸽儿李记','鸽儿李记花市店')+amap('便宜坊','便宜坊烤鸭店哈德门店')+'</div>')
+ return card('西花市大街 · 酒店附近吃什么','早餐可去 126 号的南城香，常规 06:00 开门，预留每人 15 元。晚餐想吃铜锅涮肉，去 80-3 号的鸽儿李记。想吃烤鸭，可到崇文门外大街的便宜坊哈德门店。','<div class="stay-actions">'+amap('南城香','南城香崇文门店')+amap('鸽儿李记','鸽儿李记花市店')+amap('便宜坊','便宜坊烤鸭店哈德门店')+'</div>')
 }
 function stay(){
  const {address,phone,listing,reference}=lodging;
@@ -63,13 +63,42 @@ function stay(){
  h('给前台的晚到备注')+p('您好，我们三位成人从 12 月 30 日起住四晚。飞机 31 日凌晨才落地，预计凌晨两点左右到店。请帮忙备注晚到，并确认能保留房间到我们抵达，谢谢。')
 }
 function traffic(){return days.map((c,j)=>`<details class="ride-day" ${j===0?'open':''}><summary>${c.date}　${c.nav}</summary>${itinerary[c.id].map((_,i)=>connections(c,i,false)).join('')}${c.id==='day3'?note(visits.wall.hint):''}${tab(c.id,'查看当天地图')}</details>`).join('')+h('导航与地图')+p('路程按地图估算。高德会重新选路，车站出口以站内标识为准。街道图实线按公开道路或轨道绘制。虚线表示慕巴士与 916 快的大致走向、站内衔接、部分景区动线、安检区或航班。公交行驶路线与停靠站以当天运营为准。')+refs(['北京地铁','站间信息','崇文门出口','天坛东门出口','雍和宫出口','前门出站','大兴机场线','首都机场出租车','景区摆渡车'])+p(link('© OpenStreetMap 贡献者 · ODbL','https://www.openstreetmap.org/copyright')+'　'+link('FOSSGIS / OSRM','https://routing.openstreetmap.de/about.html'))+h('1 月 2 日 · 向慕巴士确认单程票')+note('我们三位成人想订 1 月 2 日中午 12:00 从东直门去慕田峪的单程票，下山自行去雁栖湖。请问有三个座位吗？在哪里集合？单程票能否享受免费摆渡？门票和往返封闭缆车需要自行预订吗？')+p('<a href="tel:4006603560">慕巴士客服 400-660-3560</a> · 当日开班与余位待确认。')+refs(['慕巴士午后班','复班公告','慕田峪游览','雁栖湖公园','916快车时刻','北京公交'])+tab('flights','两座机场的走法')}
-function food(){return hotelFood()+tab('stay','酒店地址与步行导航')+card('12.31　银锭桥边涮羊肉','出故宫前先垫点简餐。傍晚在银锭桥附近吃铜锅涮肉，先点手切羊肉、白菜、冻豆腐和烧饼，蘸麻酱。想换口味就去烟袋斜街吃炙子烤肉。',amap('鸦儿李记','鸦儿李记涮肉银锭桥店')+'　'+amap('烤肉季','烤肉季饭庄烟袋斜街店'))+card('01.01　西苑午饭，回城吃热菜','北大西门拍完照，在西苑附近找炸酱面或饺子。若去鸟巢，晚餐可在奥体附近吃羊蝎子。若直接回酒店，崇文门附近吃家常菜更省路。',amap('西苑炸酱面')+'　'+amap('懂羊帝','懂羊帝羊蝎子小关店')+'　'+amap('崇文门京菜'))+card('01.02　东直门简餐，簋街晚饭','午餐提前买好包子或三明治，到 C 口找到集合点再吃。晚间在东直门枢纽下车后往西去簋街东段，三人点一锅羊蝎子配蔬菜、面条。排队久就坐 2 号线回崇文门吃烤鸭。',amap('簋街羊蝎子','东直门内大街簋街羊蝎子')+'　'+amap('便宜坊','便宜坊烤鸭店哈德门店'))+note('每天每人预留 120–180 元。跨年酒水和纪念品另算。以上是顺路备选，节日营业时间、等位规则和价格以门店为准。')+refs(['北京餐馆'])}
-const fields=[['room','速8 四晚房费 · 三人合计',lodging.reference],['busOut','慕巴士单程 · 三人合计',120],['lakeRides','怀柔打车 · 三人合计',115],['busBack','916 快 · 三人合计',36],['shuttle','长城往返摆渡 · 每人',15],['meal','三天餐饮 · 每人',450],['ride','机场与市内交通 · 每人',185],['flight','往返机票 · 每人',0],['other','其他费用 · 每人',0]];
+const foodNames={departure:'厦门高崎 T4',day1:'崇文门、故宫与鼓楼',day2:'西苑与奥林匹克公园',day3:'东直门与簋街',return:'崇文门退房'};
+const mealTotal=id=>foodPlan[id].reduce((sum,[,,first])=>sum+foodPlaces[first][1],0);
+function mealPlace(key,i){
+ const [name,price,where,order,source,keyword,post]=foodPlaces[key];
+ const links=[];
+ if(keyword)links.push(key==='t4'?link('高德找店','https://uri.amap.com/search?keyword='+encodeURIComponent(keyword)+'&city=厦门&callnative=1'):amap('高德找店',keyword));
+ if(source)links.push(link('门店资料',source));
+ if(post)links.push(link('小红书原帖',sources.路线灵感));
+ return `<article class="dish">
+ <div class="dish-title"><span>${i?(key==='duck'?'加预算换烤鸭':'备选'):'首选'}</span><strong>${name}</strong></div>
+ <div class="dish-price">约 ¥${price} / 人　·　三人 ¥${price*3}</div>
+ <small>${where}</small><p>${order}</p>
+ ${post?'<p class="meal-source">'+post+'</p>':''}
+ ${links.length?'<div class="stay-actions">'+links.join('')+'</div>':''}</article>`
+}
+function foodStop(id,stop){
+ const meal=foodPlan[id]?.find(m=>m[0]===stop);
+ if(!meal)return '';
+ const [_,time,...choices]=meal;
+ return '<details class="meal-short"><summary>'+time+' · '+foodPlaces[choices[0]][0].split(' · ')[0]+'</summary>'+choices.map(mealPlace).join('')+'</details>'
+}
+function food(){
+ const total=days.reduce((sum,d)=>sum+mealTotal(d.id),0);
+ return note('按首选合计约 ¥'+total+' / 人，三人 ¥'+total*3+'，含出发晚餐和返程早餐。备选只替换同一餐。人均参考来自门店资料或按建议点法估算，元旦营业时间、排队及实价出门前再查。')+
+ days.map(d=>`<section class="meal-day" style="--day:${d.color}"><header><b>${d.date}　${foodNames[d.id]}</b><span>首选约 ¥${mealTotal(d.id)} / 人</span></header>`+
+ foodPlan[d.id].map(([stop,time,...choices])=>'<h4>'+time+'</h4>'+choices.map(mealPlace).join('')).join('')+
+ tab(d.id,'查看当天行程')+'</section>').join('')+
+ h('怎么选店')+p('小红书原帖中，作者亲测了四季民福，南门涮肉来自朋友推荐。两家分店均按我们的行程选择。其余选项依据附近门店资料、预算和用餐时间补充。')+
+ p('全程餐饮按每人 450 元预留，含零食。想吃烤鸭，建议把后海涮肉换成姚记炒肝，减少两顿大餐叠加的开销。')+tab('cost','调整餐饮预算')+tab('stay','返回酒店资料')
+}
+const fields=[['room','速8 四晚房费 · 三人合计',lodging.reference],['busOut','慕巴士单程 · 三人合计',120],['lakeRides','怀柔打车 · 三人合计',115],['busBack','916 快 · 三人合计',36],['shuttle','长城往返摆渡 · 每人',15],['meal','全程餐饮 · 每人',450],['ride','机场与市内交通 · 每人',185],['flight','往返机票 · 每人',0],['other','其他费用 · 每人',0]];
 const budget={...Object.fromEntries(fields.map(([k,,v])=>[k,v])),...load('cost',{})};
 // 旧版选过其他酒店的报价仅用于旧版对比，保留自行填写的其余预算。
 if(!load('stayVersion',false)&&[1547,1838].includes(budget.room))budget.room=lodging.reference;
 function cost(){
- return '<div class="bill" aria-live="polite" id="bill"></div><div class="cash">'+fields.map(([k,n])=>`<label>${n}<input id="cash-${k}" type="number" step="1" min="0" max="999999" inputmode="numeric" value="${Number(budget[k])||0}"></label>`).join('')+'</div><button id="reset">恢复参考预算</button>'+note('速8 四晚按 12 月 15 日的参考价 ¥1,392 估算，可填入实际总价。机票默认填 0，请按每人往返票价填写。餐饮每人 360–540 元，市内及机场交通每人 135–235 元。')+h('怀柔往返 · 三人约 246–296 元')+p('慕巴士单程 120 元＋长城到湖边打车约 60–90 元＋湖边到车站打车约 30–50 元＋916 快预留 36 元。两段打车默认取中间值 115 元。跳过湖边时，改填长城到车站的实际车费。市区地铁和景区门票另计。')+h('成人门票与缆车 · 每人 340 元，摆渡另计')+p('故宫 40 ＋ 珍宝馆 10 ＋ 钟表馆 10 ＋ 景山 2 ＋ 圆明园通票 25 ＋ 颐和园 20 ＋ 天坛联票 28 ＋ 雍和宫 25 ＋ 慕田峪门票及往返封闭缆车 180。往返摆渡另预留 15 元，确认赠送后可将上方摆渡费改为 0。两馆可选，均按成人全票预留。')+tab('stay','查看崇文门速8住宿安排')
+ return '<div class="bill" aria-live="polite" id="bill"></div><div class="cash">'+fields.map(([k,n])=>`<label>${n}<input id="cash-${k}" type="number" step="1" min="0" max="999999" inputmode="numeric" value="${Number(budget[k])||0}"></label>`).join('')+'</div><button id="reset">恢复参考预算</button>'+note('速8 四晚按 12 月 15 日的参考价 ¥1,392 估算，可填入实际总价。机票默认填 0，请按每人往返票价填写。餐饮每人预留 360–540 元，市内及机场交通每人 135–235 元。')+h('怀柔往返 · 三人约 246–296 元')+p('慕巴士单程 120 元＋长城到湖边打车约 60–90 元＋湖边到车站打车约 30–50 元＋916 快预留 36 元。两段打车默认取中间值 115 元。跳过湖边时，改填长城到车站的实际车费。市区地铁和景区门票另计。')+h('成人门票与缆车 · 每人 340 元，摆渡另计')+p('故宫 40 ＋ 珍宝馆 10 ＋ 钟表馆 10 ＋ 景山 2 ＋ 圆明园通票 25 ＋ 颐和园 20 ＋ 天坛联票 28 ＋ 雍和宫 25 ＋ 慕田峪门票及往返封闭缆车 180。往返摆渡另预留 15 元，确认赠送后可将上方摆渡费改为 0。两馆可选，均按成人全票预留。')+tab('food','查看每一餐的花费')+tab('stay','查看崇文门速8住宿安排')
 }
 function sum(){
  const {room,busOut,lakeRides,busBack,shuttle,ride,meal,flight,other}=budget,tickets=340+shuttle,total=room+busOut+lakeRides+busBack+(tickets+ride+meal+flight+other)*3;

@@ -106,3 +106,19 @@ body{overflow:hidden}
 .stay-dates{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;padding-top:16px;border-top:1px solid #cfdfd5;text-align:center;color:#4a6968;font-size:13px;font-variant-numeric:tabular-nums}
 .stay-dates div+div{border-left:1px solid #cfdfd5}
 .stay-dates b{display:block;color:#22484a;font-size:clamp(18px,2.2vw,25px)}
+.meal-day{margin:28px 0 36px}
+.meal-day header,.dish-title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.meal-day header{justify-content:space-between;color:var(--day);padding:12px 0;border-bottom:2px solid;font-size:18px}
+.meal-day header span,.dish-price{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.meal-day h4{font-size:14px;margin:20px 0 9px}
+.dish{padding:16px 18px;background:var(--white);border:1px solid var(--line);border-radius:12px;margin:8px 0;overflow-wrap:anywhere}
+.dish-title{font-size:16px;line-height:1.5}
+.dish-title span{background:var(--soft);color:#275c52;padding:2px 8px;border-radius:5px;font-size:12px}
+.dish+.dish .dish-title span{background:#f6eadb;color:#865226}
+.dish-price{color:#97532c;margin:8px 0 4px}
+.dish small{font-size:13px;color:#546667;line-height:1.65}
+.dish p{font-size:14px;line-height:1.75;margin:8px 0 0}
+.dish .meal-source{border-left:2px solid #b78566;padding-left:10px;color:#755344;font-size:13px}
+.meal-short{margin:8px 0 10px}
+.meal-short summary{color:#245c55;font-size:13px;cursor:pointer;padding:10px 12px;background:#e7efe9;border-radius:8px;line-height:1.6}
+.meal-short .dish{padding:12px}
