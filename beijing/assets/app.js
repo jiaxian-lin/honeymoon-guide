@@ -73,7 +73,7 @@ function mealPlace(key,i){
  if(post)links.push(link('小红书原帖',sources.路线灵感));
  return `<article class="dish">
  <div class="dish-title"><span>${i?(key==='duck'?'加预算换烤鸭':'备选'):'首选'}</span><strong>${name}</strong></div>
- <div class="dish-price">约 ¥${price} / 人　·　三人 ¥${price*3}</div>
+ <div class="dish-price">${['t4','early','home','gui','jiao','grab','pack'].includes(key)?'预留':'参考'} ¥${price} / 人　·　三人 ¥${price*3}</div>
  <small>${where}</small><p>${order}</p>
  ${post?'<p class="meal-source">'+post+'</p>':''}
  ${links.length?'<div class="stay-actions">'+links.join('')+'</div>':''}</article>`
@@ -86,12 +86,14 @@ function foodStop(id,stop){
 }
 function food(){
  const total=days.reduce((sum,d)=>sum+mealTotal(d.id),0);
+ const withDuck=total-foodPlaces.gui[1]+foodPlaces.duck[1];
+ const bothSwaps=withDuck-foodPlaces.pot[1]+foodPlaces.drum[1];
  return note('按首选合计约 ¥'+total+' / 人，三人 ¥'+total*3+'，含出发晚餐和返程早餐。备选只替换同一餐。人均参考来自门店资料或按建议点法估算，元旦营业时间、排队及实价出门前再查。')+
  days.map(d=>`<section class="meal-day" style="--day:${d.color}"><header><b>${d.date}　${foodNames[d.id]}</b><span>首选约 ¥${mealTotal(d.id)} / 人</span></header>`+
  foodPlan[d.id].map(([stop,time,...choices])=>'<h4>'+time+'</h4>'+choices.map(mealPlace).join('')).join('')+
  tab(d.id,'查看当天行程')+'</section>').join('')+
  h('怎么选店')+p('小红书原帖中，作者亲测了四季民福，南门涮肉来自朋友推荐。两家分店均按我们的行程选择。其余选项依据附近门店资料、预算和用餐时间补充。')+
- p('全程餐饮按每人 450 元预留，含零食。想吃烤鸭，建议把后海涮肉换成姚记炒肝，减少两顿大餐叠加的开销。')+tab('cost','调整餐饮预算')+tab('stay','返回酒店资料')
+ p('如果把簋街晚餐换成四季民福，全程每人约 ¥'+withDuck+'。若跨年夜也把涮肉换成姚记炒肝，每人约 ¥'+bothSwaps+'。当前餐饮预算为每人 ¥'+budget.meal+'，记得留出饮料和零食的钱。')+tab('cost','调整餐饮预算')+tab('stay','返回酒店资料')
 }
 const fields=[['room','速8 四晚房费 · 三人合计',lodging.reference],['busOut','慕巴士单程 · 三人合计',120],['lakeRides','怀柔打车 · 三人合计',115],['busBack','916 快 · 三人合计',36],['shuttle','长城往返摆渡 · 每人',15],['meal','全程餐饮 · 每人',450],['ride','机场与市内交通 · 每人',185],['flight','往返机票 · 每人',0],['other','其他费用 · 每人',0]];
 const budget={...Object.fromEntries(fields.map(([k,,v])=>[k,v])),...load('cost',{})};
