@@ -17,7 +17,7 @@ const sections=[
  {id:'prepare',nav:'景点预约与行李',title:'预约日历与购票入口',k:'BEFORE YOU GO',heading:'12 月 24 日，记得约故宫。',intro:'三人同行，先备好姓名和证件信息。在微信里搜索下方官方名称，只在官方页面填资料。买完检查日期、时段和三个人的订单状态。',group:'出行准备'},
  {id:'stay',nav:'住宿 · 崇文门速8',title:'四晚住在崇文门',k:'OUR HOTEL',heading:lodging.name,intro:'12 月 30 日至 1 月 3 日，三人连住四晚。每天从这里出发，晚上回同一家酒店。',group:'旅行手记'},
  {id:'traffic',nav:'逐段交通与导航',title:'五天交通与换乘',k:'GETTING AROUND',heading:'从崇文门出发。',intro:'按崇文门速8精选酒店规划。用时为估算，含通常步行和换乘，不含景点排队。点高德按当时路况重新规划，节日管制和出入口以现场为准。',group:'旅行手记'},
- {id:'food',nav:'北京吃什么',title:'五天沿途吃什么',k:'AT THE TABLE',heading:'铜锅涮肉，烤鸭和胡同小吃。',intro:'跟着当天路线找吃的。午餐避开长队，晚餐给三个人留一桌热菜。',group:'旅行手记'},
+ {id:'food',nav:'北京吃什么',title:'五天沿途吃什么',k:'AT THE TABLE',heading:'铜锅涮肉，烤鸭和胡同小吃。',intro:'跟着当天路线找吃的。按三人点餐估算，点日期看当天吃什么。展开小红书笔记，可以核对实付和等位经历。',group:'旅行手记'},
  {id:'cost',nav:'开销总览',title:'开销总览 · 三人分摊',k:'TRAVEL BUDGET',heading:'这一趟，每个人花多少？',intro:'房费和怀柔往返交通由三人平摊，其余按人计算。输入实际价格即可重算，修改仅保存在本机。',group:'旅行手记'}
 ];
 let current,filter=0,base=load('transportBase','online'),map,layer,marks={},tileTimer,offlineReason='',selection='',generation=0;
@@ -39,7 +39,7 @@ function connections(c,i,inline=true){
 }
 function timeline(c){return ticket(c)+(c.id==='flights'?tab('departure','12.30 去程详情')+tab('return','01.03 返程详情'):'')+c.stops.map(([id,time,name,desc,mode],i)=> (i?connections(c,i-1):'')+`<section class="point"><button class="stop" data-place="${id}" aria-pressed="false"><span class="stop-number">${i+1}</span><span><b>${time}</b><strong>${name}</strong><small>${desc}</small></span></button><div class="mini">${find(id)}${id==='hotel'?'　<a href="#stay">住宿与电话 →</a>':''}${visits[id]?'　'+navLink(visits[id]):''}</div>${bookingInline(id)}${foodStop(c.id,id)}</section>`).join('')+(itinerary[c.id].length===c.stops.length?connections(c,c.stops.length-1):'')+note(c.tip)+refs(c.links)+(c.ticket?tab('stay','酒店与电话')+tab('flights','机场接送'):tab('traffic','分段交通')+tab('food','附近吃什么'))}
 function hotelFood(){
- return card('西花市大街 · 酒店附近吃什么','早餐可去 126 号的南城香，常规 06:00 开门，预留每人 15 元。晚餐想吃铜锅涮肉，去 80-3 号的鸽儿李记。想吃烤鸭，可到崇文门外大街的便宜坊哈德门店。','<div class="stay-actions">'+amap('南城香','南城香崇文门店')+amap('鸽儿李记','鸽儿李记花市店')+amap('便宜坊','便宜坊烤鸭店哈德门店')+'</div>')
+ return card('西花市大街 · 酒店附近吃什么','有空走到西花市大街 80 号附近的绿门院内吃清真煎饼，赶早就去 126 号南城香。两家早餐都预留每人 15 元。晚餐想吃铜锅涮肉，去 80-3 号的鸽儿李记。想吃烤鸭，可到崇文门外大街的便宜坊哈德门店。','<div class="stay-actions">'+amap('清真煎饼','西花市清真煎饼 西花市大街80号')+amap('南城香','南城香崇文门店')+amap('炸酱面大王','老北京炸酱面大王崇文门总店')+amap('鸽儿李记','鸽儿李记花市店')+amap('便宜坊','便宜坊烤鸭店哈德门店')+'</div>')
 }
 function stay(){
  const {address,phone,listing,reference}=lodging;
@@ -66,17 +66,18 @@ function traffic(){return days.map((c,j)=>`<details class="ride-day" ${j===0?'op
 const foodNames={departure:'厦门高崎 T4',day1:'崇文门、故宫与鼓楼',day2:'西苑与奥林匹克公园',day3:'东直门与簋街',return:'崇文门退房'};
 const mealTotal=id=>foodPlan[id].reduce((sum,[,,first])=>sum+foodPlaces[first][1],0);
 function mealPlace(key,i){
- const [name,price,where,order,source,keyword,post]=foodPlaces[key];
+ const [name,price,where,order,source,keyword,post,notes=[]]=foodPlaces[key];
  const links=[];
  if(keyword)links.push(key==='t4'?link('高德找店','https://uri.amap.com/search?keyword='+encodeURIComponent(keyword)+'&city=厦门&callnative=1'):amap('高德找店',keyword));
  if(source)links.push(link('门店资料',source));
- if(post)links.push(link('小红书原帖',sources.路线灵感));
+ const refs=notes.map(([id,title])=>'<div>'+link(title,'https://www.xiaohongshu.com/explore/'+id)+link('搜标题','https://www.xiaohongshu.com/search_result/?keyword='+encodeURIComponent(title)+'&type=51')+'</div>').join('');
  return `<article class="dish">
  <div class="dish-title"><span>${i?(key==='duck'?'加预算换烤鸭':'备选'):'首选'}</span><strong>${name}</strong></div>
- <div class="dish-price">${['t4','early','home','gui','jiao','grab','pack'].includes(key)?'预留':'参考'} ¥${price} / 人　·　三人 ¥${price*3}</div>
+ <div class="dish-price">${['t4','early','gui','jiao','grab','pack','lao','under','lei','jing'].includes(key)?'预留':'参考'} ¥${price} / 人　·　三人 ¥${price*3}</div>
  <small>${where}</small><p>${order}</p>
  ${post?'<p class="meal-source">'+post+'</p>':''}
- ${links.length?'<div class="stay-actions">'+links.join('')+'</div>':''}</article>`
+ ${links.length?'<div class="stay-actions">'+links.join('')+'</div>':''}
+ ${notes.length?'<details class="meal-notes"><summary>小红书笔记 · '+notes.length+' 篇</summary>'+refs+'</details>':''}</article>`
 }
 function foodStop(id,stop){
  const meal=foodPlan[id]?.find(m=>m[0]===stop);
@@ -88,11 +89,12 @@ function food(){
  const total=days.reduce((sum,d)=>sum+mealTotal(d.id),0);
  const withDuck=total-foodPlaces.gui[1]+foodPlaces.duck[1];
  const bothSwaps=withDuck-foodPlaces.pot[1]+foodPlaces.drum[1];
- return note('按首选合计约 ¥'+total+' / 人，三人 ¥'+total*3+'，含出发晚餐和返程早餐。备选只替换同一餐。人均参考来自门店资料或按建议点法估算，元旦营业时间、排队及实价出门前再查。')+
- days.map(d=>`<section class="meal-day" style="--day:${d.color}"><header><b>${d.date}　${foodNames[d.id]}</b><span>首选约 ¥${mealTotal(d.id)} / 人</span></header>`+
+ return note('按首选合计约 ¥'+total+' / 人，三人 ¥'+total*3+'，含出发晚餐和返程早餐。备选只替换同一餐。「参考」取门店资料或食客实付，「预留」为估算。元旦营业时间、等位和价格以门店为准。')+
+ '<nav class="meal-dates" aria-label="按日期看美食">'+days.map(d=>'<button data-meal-day="'+d.id+'">'+d.date+'</button>').join('')+'</nav>'+
+ days.map(d=>`<section id="meals-${d.id}" class="meal-day"  style="--day:${d.color}"><header><b>${d.date}　${foodNames[d.id]}</b><span>首选约 ¥${mealTotal(d.id)} / 人</span></header>`+
  foodPlan[d.id].map(([stop,time,...choices])=>'<h4>'+time+'</h4>'+choices.map(mealPlace).join('')).join('')+
  tab(d.id,'查看当天行程')+'</section>').join('')+
- h('怎么选店')+p('小红书原帖中，作者亲测了四季民福，南门涮肉来自朋友推荐。两家分店均按我们的行程选择。其余选项依据附近门店资料、预算和用餐时间补充。')+
+ h('怎么选店')+p('有小红书笔记的卡片标出了个人体验和点单记录。原帖若提示登录或失效，可点「搜标题」。其他选项按门店资料和行程补充。建议把排队时间控制在午餐 10 分钟、晚餐 30 分钟内。')+
  p('如果把簋街晚餐换成四季民福，全程每人约 ¥'+withDuck+'。若跨年夜也把涮肉换成姚记炒肝，每人约 ¥'+bothSwaps+'。当前餐饮预算为每人 ¥'+budget.meal+'，记得留出饮料和零食的钱。')+tab('cost','调整餐饮预算')+tab('stay','返回酒店资料')
 }
 const fields=[['room','速8 四晚房费 · 三人合计',lodging.reference],['busOut','慕巴士单程 · 三人合计',120],['lakeRides','怀柔打车 · 三人合计',115],['busBack','916 快 · 三人合计',36],['shuttle','长城往返摆渡 · 每人',15],['meal','全程餐饮 · 每人',450],['ride','机场与市内交通 · 每人',185],['flight','往返机票 · 每人',0],['other','其他费用 · 每人',0]];
@@ -316,6 +318,7 @@ let last='';sections.forEach((c,i)=>{if(last!==c.group){last=c.group;$('chapter-
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.copyWx)copySearchName(b);
+ if(d.mealDay)$('meals-'+d.mealDay).scrollIntoView({block:'start'});
  if(d.chapter)go(d.chapter);
  if(d.view)view(d.view);
  if(d.filter!==undefined){filter=+d.filter;draw()}

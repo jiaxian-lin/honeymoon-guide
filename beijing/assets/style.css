@@ -122,3 +122,13 @@ body{overflow:hidden}
 .meal-short{margin:8px 0 10px}
 .meal-short summary{color:#245c55;font-size:13px;cursor:pointer;padding:10px 12px;background:#e7efe9;border-radius:8px;line-height:1.6}
 .meal-short .dish{padding:12px}
+
+.meal-dates{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+.meal-dates button{flex:1 1 48px;padding:9px 3px;background:#edf3ef;border-color:#c4d5cd;color:#22534d;font-size:13px;font-weight:650}
+.meal-dates button:hover{background:#d6e7df}
+.meal-day{scroll-margin-top:12px}
+.meal-notes{margin-top:12px;border-top:1px solid var(--line);font-size:13px;line-height:1.65}
+.meal-notes>summary{padding:10px 0 0;background:none;color:#964235;font-weight:600;cursor:pointer}
+.meal-notes>div{display:grid;grid-template-columns:1fr auto;align-items:start;gap:12px;margin-top:8px}
+.meal-notes a{padding:4px 0;text-underline-offset:3px}
+.meal-notes a:last-child{white-space:nowrap}
