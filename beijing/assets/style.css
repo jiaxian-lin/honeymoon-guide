@@ -123,9 +123,16 @@ body{overflow:hidden}
 .meal-short summary{color:#245c55;font-size:13px;cursor:pointer;padding:10px 12px;background:#e7efe9;border-radius:8px;line-height:1.6}
 .meal-short .dish{padding:12px}
 
-.meal-dates{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
-.meal-dates button{flex:1 1 48px;padding:9px 3px;background:#edf3ef;border-color:#c4d5cd;color:#22534d;font-size:13px;font-weight:650}
+.meal-dates{display:grid;gap:5px;margin:16px 0}
+.meal-dates button{display:grid;grid-template-columns:3.2em 1fr auto;gap:10px;align-items:center;text-align:left;padding:12px;background:#edf3ef;border:1px solid #d6e2dc;border-radius:9px;color:#22534d;font-size:14px;line-height:1.5;white-space:normal}
+.meal-dates strong{white-space:nowrap;color:#8d4824}
 .meal-dates button:hover{background:#d6e7df}
+.nearby-meal{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:13px;border-top:1px solid var(--line);padding:10px 0}
+.nearby-meal b{flex:1 0 9em}
+.nearby-meal a:first-of-type,.meal-notes a:first-child{color:#a12332}
+.stay-actions.meal-links a:first-child{background:#af2737;border-color:#af2737;color:white}
+.stay-actions.meal-links a:first-child:hover{background:#881f2c}
+.meal-day header{scroll-margin-top:12px}
 .meal-day{scroll-margin-top:12px}
 .meal-notes{margin-top:12px;border-top:1px solid var(--line);font-size:13px;line-height:1.65}
 .meal-notes>summary{padding:10px 0 0;background:none;color:#964235;font-weight:600;cursor:pointer}
